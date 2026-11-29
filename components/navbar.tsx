@@ -11,6 +11,7 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useEffect, useRef, useState } from "react"
+import { localePrefix } from "@/lib/locale-path"
 
 type ServiceMenuItem = {
   title: string
@@ -27,7 +28,8 @@ export function Navbar({
   nav: { home: string; about: string; services: string; portfolio: string; blog: string; contact: string; nextaar: string; }
   servicesMenu: ServiceMenuItem[]
 }) {
-  const base = `/${locale}`
+  const base = localePrefix(locale)
+  const home = base || "/"
   const rtl = locale ? isRTL(locale) : false
   const pathname = usePathname()
   const [isSticky, setIsSticky] = useState(false)
@@ -170,7 +172,7 @@ export function Navbar({
     >
       <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-3 ">
         <div className="flex items-center gap-3 w-12 md:w-16">
-          <Link href={base} className="font-semibold">
+          <Link href={home} className="font-semibold">
             <Image src="/Nextaar.png" alt="Lastaar" width={64} height={64} />
           </Link>
         </div>
@@ -179,9 +181,9 @@ export function Navbar({
             href={`${base}`}
             className={cn(
               "text-sm hover:text-foreground",
-              isActiveExact(base) ? "text-foreground" : "text-muted-foreground"
+              isActiveExact(home) ? "text-foreground" : "text-muted-foreground"
             )}
-            aria-current={isActiveExact(base) ? "page" : undefined}
+            aria-current={isActiveExact(home) ? "page" : undefined}
           >
             {nav.home}
           </Link>
@@ -319,7 +321,7 @@ export function Navbar({
             </SheetTrigger>
             <SheetContent side={rtl ? "right" : "left" } className="p-0">
               <div className="p-4 border-b flex items-center justify-between">
-                <Link href={base} className="flex items-center gap-2">
+                <Link href={home} className="flex items-center gap-2">
                   <Image src="/Nextaar.png" alt="Lastaar" width={40} height={40} />
                   <span className="font-semibold">{nav.nextaar}</span>
                 </Link>
@@ -334,11 +336,11 @@ export function Navbar({
                     href={`${base}`}
                     className={cn(
                       "rounded-md px-3 py-2 text-base",
-                      isActiveExact(base)
+                      isActiveExact(home)
                         ? `bg-accent/80 text-foreground before:absolute ${rtl ? "before:-right-1" : "before:-left-1"} before:bg-[#a30098] before:w-2 before:h-6 before:-z-10 before:rounded`
                         : "text-muted-foreground hover:bg-accent hover:text-foreground"
                     )}
-                    aria-current={isActiveExact(base) ? "page" : undefined}
+                    aria-current={isActiveExact(home) ? "page" : undefined}
                   >
                     {nav.home}
                   </Link>

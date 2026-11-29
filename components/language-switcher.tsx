@@ -3,8 +3,9 @@
 import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { type Locale, locales } from "@/lib/i18n"
+import { type Locale } from "@/lib/i18n"
 import { setLocalePreference } from "@/lib/locale-preference"
+import { localeHref, stripLocale } from "@/lib/locale-path"
 import { Languages } from "lucide-react"
 
 const switcherLabel: Record<Locale, string> = {
@@ -15,19 +16,14 @@ const switcherLabel: Record<Locale, string> = {
 
 export function LanguageSwitcher({ locale }: { locale: Locale }) {
   const router = useRouter()
-  const pathname = usePathname() || "/en"
+  const pathname = usePathname() || "/"
   const accessibleName = switcherLabel[locale] ?? switcherLabel.en
 
   function switchTo(target: Locale) {
     setLocalePreference(target)
 
-    const parts = pathname.split("/")
-    if (parts.length > 1 && locales.includes(parts[1] as Locale)) {
-      parts[1] = target
-      router.push(parts.join("/") || `/${target}`)
-    } else {
-      router.push(`/${target}`)
-    }
+    // English has no prefix (/services); Persian and Arabic do (/fa/services).
+    router.push(localeHref(target, stripLocale(pathname)))
   }
 
   const label = locale.toUpperCase()

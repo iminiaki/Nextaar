@@ -15,6 +15,7 @@ import { MobileBlogTOC } from "@/components/blog/mobile-toc"
 import { SubscribeWidget } from "@/components/blog/subscribe-widget"
 import { PreferredSource } from "@/components/blog/preferred-source"
 import { PostCard } from "@/components/blog/post-card"
+import { localeHref } from "@/lib/locale-path"
 
 export const revalidate = 3600
 
@@ -201,7 +202,7 @@ export default async function PostDetail({ params, searchParams }: PageProps) {
                     {categories.map((category: any) => (
                       <Link
                         key={`${category.name}-${category.slug ?? "category"}`}
-                        href={`/${locale}/blog${category.slug ? `?category=${encodeURIComponent(category.slug)}` : ""}`}
+                        href={localeHref(locale, `/blog${category.slug ? `?category=${encodeURIComponent(category.slug)}` : ""}`)}
                       >
                         <Badge variant="secondary" className="rounded-full px-3 py-1 hover:bg-primary hover:text-primary-foreground">
                           {category.name}
@@ -277,7 +278,7 @@ export default async function PostDetail({ params, searchParams }: PageProps) {
               {relatedPosts.slice(0, 4).map((related: any) => (
                 <div key={related.slug ?? related.id} data-animate className="h-full">
                   <PostCard
-                    href={`/${locale}/blog/${related.slug}`}
+                    href={localeHref(locale, `/blog/${related.slug}`)}
                     title={related.title}
                     excerpt={related.excerpt}
                     imageUrl={related.image?.url}

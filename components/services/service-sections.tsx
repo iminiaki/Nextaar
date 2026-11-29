@@ -15,6 +15,7 @@ import {
   type ServicePlan,
 } from "@/lib/services"
 import { cn } from "@/lib/utils"
+import { localeHref } from "@/lib/locale-path"
 
 type ContactLabels = Parameters<typeof PlanContactDialog>[0]["contact"]
 
@@ -263,7 +264,7 @@ export async function ServicePortfolio({
     <section className="mt-16" aria-labelledby="selected-work">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading id="selected-work" title={heading.title} subtitle={heading.subtitle} />
-        <Link href={`/${locale}/portfolio`} className="mb-8 inline-flex items-center gap-1 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300 hover:underline">
+        <Link href={localeHref(locale, `/portfolio`)} className="mb-8 inline-flex items-center gap-1 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300 hover:underline">
           {t.viewPortfolio}
           <ArrowRight className="h-4 w-4 rtl:rotate-180" />
         </Link>
@@ -272,7 +273,7 @@ export async function ServicePortfolio({
         {items.map((item) => (
           <PortfolioCard
             key={item.slug}
-            href={`/${locale}/portfolio/${item.slug}`}
+            href={localeHref(locale, `/portfolio/${item.slug}`)}
             title={item.title}
             categories={categoryNames(item.categories, locale)}
             image={getMediaSrc(item.image, "/placeholder.svg", "banner")}

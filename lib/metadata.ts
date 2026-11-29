@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { Locale } from "@/lib/i18n"
 import { SITE_LAST_MODIFIED, SITE_URL } from "@/lib/seo-schema"
+import { localeHref, stripLocale } from "@/lib/locale-path"
 
 /** Sync copy for early <head> metadata (avoids streaming description after body). */
 const SITE_SEO: Record<
@@ -151,21 +152,24 @@ function absoluteUrl(path = "") {
 }
 
 /** Ensure paths are locale-prefixed: `/about` + `fa` → `/fa/about`. */
+/**
+ * Public path for a page: `/about` + `fa` -> `/fa/about`, `/about` + `en` -> `/about`.
+ * English is served at the root (see lib/locale-path.ts); any locale prefix in `path` is replaced.
+ */
 export function localizedPath(locale: Locale, path = "") {
   const cleaned = path.trim()
-  if (!cleaned || cleaned === "/") return `/${locale}`
-  if (/^\/(en|fa|ar)(\/|$)/.test(cleaned)) return cleaned.replace(/\/$/, "") || `/${locale}`
-  const withSlash = cleaned.startsWith("/") ? cleaned : `/${cleaned}`
-  return `/${locale}${withSlash}`.replace(/\/$/, "") || `/${locale}`
+  const withSlash = !cleaned ? "/" : cleaned.startsWith("/") ? cleaned : `/${cleaned}`
+  const bare = stripLocale(withSlash).replace(/(.)\/$/, "$1")
+  return localeHref(locale, bare)
 }
 
 function languageAlternates(path: string) {
-  const withoutLocale = path.replace(/^\/(en|fa|ar)(?=\/|$)/, "") || ""
+  const bare = stripLocale(path)
   return {
-    en: absoluteUrl(`/en${withoutLocale}`),
-    fa: absoluteUrl(`/fa${withoutLocale}`),
-    ar: absoluteUrl(`/ar${withoutLocale}`),
-    "x-default": absoluteUrl(`/en${withoutLocale}`),
+    en: absoluteUrl(localeHref("en", bare)),
+    fa: absoluteUrl(localeHref("fa", bare)),
+    ar: absoluteUrl(localeHref("ar", bare)),
+    "x-default": absoluteUrl(localeHref("en", bare)),
   }
 }
 
@@ -174,7 +178,7 @@ export function getSiteMetadata(locale: Locale = "en"): Metadata {
   const site = SITE_SEO[locale] ?? SITE_SEO.en
   const title = HOME_TITLES[locale] ?? HOME_TITLES.en
   const imageUrl = absoluteUrl("/Nextaar.png")
-  const homePath = `/${locale}`
+  const homePath = localeHref(locale)
   const homeUrl = absoluteUrl(homePath)
 
   return {

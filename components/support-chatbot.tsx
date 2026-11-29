@@ -6,6 +6,7 @@ import { Bot, MessageCircleMore, Send, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { isRTL, type Locale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { localePrefix } from "@/lib/locale-path"
 
 type ServiceItem = { title: string; desc: string; cta: string; href: string }
 type Office = { email: string; phone: string; mobile: string }
@@ -121,7 +122,7 @@ export function SupportChatbot({
   const [input, setInput] = useState("")
   const [messages, setMessages] = useState<Message[]>([{ role: "bot", text: t.starter }])
   const messagesRef = useRef<HTMLDivElement | null>(null)
-  const baseHref = `/${locale}`
+  const baseHref = localePrefix(locale)
 
   const quickPrompts = useMemo(() => t.quick, [t.quick])
 

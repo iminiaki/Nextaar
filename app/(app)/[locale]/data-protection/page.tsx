@@ -5,6 +5,7 @@ import { getDictionary, isRTL, type Locale } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import { CookieSettingsLink } from "@/components/cookie-settings-link"
 import { buildPageMetadata, getPageTopic } from "@/lib/metadata"
+import { localeHref } from "@/lib/locale-path"
 
 export async function generateMetadata({ params }: { params: { locale: Locale } }) {
   const dict = await getDictionary(params.locale)
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: { params: { locale: Locale } 
     locale: params.locale,
     title: getPageTopic("dataProtection", params.locale),
     description: dataProtection.subtitle,
-    path: `/${params.locale}/data-protection`,
+    path: localeHref(params.locale, `/data-protection`),
   })
 }
 
@@ -78,7 +79,7 @@ export default async function DataProtectionPage({ params }: { params: { locale:
           <h2 className="text-xl font-semibold">{dataProtection.contactCta.title}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">{dataProtection.contactCta.body}</p>
           <Button asChild className="mt-5">
-            <Link href={`/${params.locale}/contact`}>{dataProtection.contactCta.button}</Link>
+            <Link href={localeHref(params.locale, `/contact`)}>{dataProtection.contactCta.button}</Link>
           </Button>
         </section>
       </RevealOnScroll>

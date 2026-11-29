@@ -4,6 +4,7 @@ import { draftMode } from "next/headers"
 import { getPayload } from "payload"
 import payloadConfig from "@/payload.config"
 import type { Locale } from "@/lib/i18n"
+import { localeHref } from "@/lib/locale-path"
 
 export const REVALIDATE_SECONDS = 3600
 export const CACHE_VERSION = 'portfolio-images-v8'
@@ -228,7 +229,7 @@ export async function getLatestPostLinks(locale: Locale, limit = 4) {
       .filter((post) => typeof post.slug === "string" && typeof post.title === "string")
       .map((post) => ({
         label: post.title as string,
-        href: `/${locale}/blog/${post.slug}`,
+        href: localeHref(locale, `/blog/${post.slug}`),
       }))
   } catch {
     // The Docker build has no Postgres to reach.
