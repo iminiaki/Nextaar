@@ -13,7 +13,7 @@ export function ModeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="outline" size="icon" aria-label="Toggle theme" className="relative shrink-0 bg-transparent" />
+      <Button variant="outline" size="icon" aria-label="Toggle theme" className="relative shrink-0" />
     )
   }
 

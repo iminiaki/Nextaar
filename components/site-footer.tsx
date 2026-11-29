@@ -40,6 +40,7 @@ export function SiteFooter({
   locale,
   office,
   quickLinks,
+  servicesLinks,
   latestPosts,
   newsletter,
   rights,
@@ -47,6 +48,7 @@ export function SiteFooter({
   locale: Locale
   office: { title: string; address: string[]; email: string; phone: string; mobile: string }
   quickLinks: { title: string; links: ColumnLinks }
+  servicesLinks?: { title: string; links: ColumnLinks }
   latestPosts: { title: string; posts: ColumnLinks }
   newsletter: { title: string; placeholder: string; button: string; success: string }
   rights: string
@@ -97,7 +99,7 @@ export function SiteFooter({
                 aria-hidden
                 className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(circle_at_12%_24%,hsl(var(--primary))_0_1px,transparent_1.5px),radial-gradient(circle_at_72%_18%,hsl(var(--primary))_0_1px,transparent_1.5px),radial-gradient(circle_at_38%_72%,hsl(var(--primary))_0_1px,transparent_1.5px),radial-gradient(circle_at_88%_68%,hsl(var(--primary))_0_1px,transparent_1.5px)]"
               />
-              <h4 className="mb-3 text-sm font-semibold">{newsletter.title}</h4>
+              <h2 className="mb-3 text-sm font-semibold">{newsletter.title}</h2>
               <form action={formAction} className="flex max-w-lg gap-2">
                 <Input
                   type="email"
@@ -134,9 +136,9 @@ export function SiteFooter({
           </div>
 
           {/* Link columns */}
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 md:col-span-8 lg:col-span-8">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 md:col-span-8 lg:col-span-8">
             <div>
-              <h4 className="mb-3 text-sm font-semibold">{office.title}</h4>
+              <h2 className="mb-3 text-sm font-semibold">{office.title}</h2>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {office.address.map((line, i) => (
                   <li className="flex items-center gap-2" key={i}>
@@ -167,8 +169,23 @@ export function SiteFooter({
               </ul>
             </div>
 
+            {servicesLinks ? (
+              <div>
+                <h2 className="mb-3 text-sm font-semibold">{servicesLinks.title}</h2>
+                <ul className="space-y-2 text-sm text-muted-foreground">
+                  {servicesLinks.links.map((l) => (
+                    <li key={l.href}>
+                      <Link className="hover:text-foreground" href={l.href}>
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
             <div>
-              <h4 className="mb-3 text-sm font-semibold">{quickLinks.title}</h4>
+              <h2 className="mb-3 text-sm font-semibold">{quickLinks.title}</h2>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {quickLinks.links.map((l, i) => (
                   <li key={i}>
@@ -181,7 +198,7 @@ export function SiteFooter({
             </div>
 
             <div>
-              <h4 className="mb-3 text-sm font-semibold">{latestPosts.title}</h4>
+              <h2 className="mb-3 text-sm font-semibold">{latestPosts.title}</h2>
               <ul className="space-y-2 text-sm text-muted-foreground">
                 {latestPosts.posts.map((p, i) => (
                   <li key={i}>

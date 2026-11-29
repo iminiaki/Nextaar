@@ -19,7 +19,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 
-const googleMapsUrl =
+export const googleMapsUrl =
   "https://www.google.com/maps/place/Lastaar+%7C+%D9%84%D8%B3%D8%AA%D8%A7%D8%B1%E2%80%AD/@35.7659198,51.4769061,17z/data=!3m1!4b1!4m6!3m5!1s0x3f8e05ee0654343b:0x652d02d8db699746!8m2!3d35.7659155!4d51.479481!16s%2Fg%2F11tsp59ygr?entry=ttu&g_ep=EgoyMDI2MDUwNi4wIKXMDSoASAFQAw%3D%3D"
 
 const labels: Record<
@@ -99,7 +99,7 @@ const labels: Record<
   },
 }
 
-const reviews = [
+export const googleReviews = [
   {
     name: { en: "Mahtab Kheiri", fa: "مهتاب خیری", ar: "مهتاب خيري" },
     meta: {
@@ -317,7 +317,7 @@ export function GoogleReviews({ locale }: { locale: Locale }) {
             className="w-full"
           >
             <CarouselContent className="-ml-4 items-stretch">
-              {reviews.map((review, index) => (
+              {googleReviews.map((review, index) => (
                 <CarouselItem key={`${review.name.en}-${index}`} className="basis-full pl-4 md:basis-1/2 xl:basis-1/3">
                   <Dialog>
                     <DialogTrigger asChild>

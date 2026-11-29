@@ -3,7 +3,9 @@ import { SITE_URL } from "@/lib/seo-schema"
 /**
  * AI Catalog 1.0 / ARD manifest.
  * Lighthouse's agentic-browsing audit accepts only `specVersion`, `host`,
- * and `entries` at the root, and only these host keys.
+ * and `entries` at the root, and only these host keys. Entry `type` must be a
+ * recognised discovery media type: `text/plain` (llms.txt) is flagged, so llms.txt
+ * is linked via `host.documentationUrl` instead of an entry.
  */
 export const aiCatalog = {
   specVersion: "1.0",
@@ -14,19 +16,6 @@ export const aiCatalog = {
     logoUrl: `${SITE_URL}/Nextaar.png`,
   },
   entries: [
-    {
-      identifier: "urn:air:lastaar.com:context:llms-txt",
-      displayName: "Site summary for language models",
-      description:
-        "Curated index of Lastaar pages, services, and locales for AI agents.",
-      type: "text/plain",
-      url: `${SITE_URL}/llms.txt`,
-      representativeQueries: [
-        "What does Lastaar do?",
-        "Which services does Lastaar offer?",
-        "How do I contact Lastaar?",
-      ],
-    },
     {
       identifier: "urn:air:lastaar.com:sitemap:index",
       displayName: "XML sitemap",

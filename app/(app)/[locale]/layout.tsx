@@ -12,6 +12,7 @@ import { DeferredChrome } from "@/components/deferred-chrome"
 import { WhatsAppButton } from "@/components/whatsapp-button"
 import { getDictionary, isLocale, isRTL, type Locale } from "@/lib/i18n"
 import { getLatestPostLinks } from "@/lib/latest-posts"
+import { services } from "@/lib/content"
 import {
   buildOrganizationSchema,
   buildWebSiteSchema,
@@ -77,6 +78,13 @@ export default async function LocaleLayout({
           locale={locale}
           office={dict.footer.office}
           quickLinks={dict.footer.quickLinks}
+          servicesLinks={{
+            title: dict.nav.services,
+            links: [
+              ...services.map((s) => ({ label: s.title[locale], href: `/${locale}/services/${s.slug}` })),
+              { label: { en: "All services", fa: "همه خدمات", ar: "كل الخدمات" }[locale], href: `/${locale}/services` },
+            ],
+          }}
           latestPosts={{
             title: dict.footer.latest.title,
             posts: latestPostLinks,

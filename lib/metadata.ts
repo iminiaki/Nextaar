@@ -165,6 +165,7 @@ function languageAlternates(path: string) {
     en: absoluteUrl(`/en${withoutLocale}`),
     fa: absoluteUrl(`/fa${withoutLocale}`),
     ar: absoluteUrl(`/ar${withoutLocale}`),
+    "x-default": absoluteUrl(`/en${withoutLocale}`),
   }
 }
 
