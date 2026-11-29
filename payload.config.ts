@@ -13,6 +13,8 @@ import { Posts } from "./collections/Posts.ts";
 import { Categories } from "./collections/PostCat.ts";
 import { PortfolioCategories } from "./collections/PortfolioCat.ts";
 import { Portfolio } from "./collections/Portfolio.ts";
+import { Leads } from "./collections/Leads.ts";
+import { Subscribers } from "./collections/Subscribers.ts";
 import { migrations } from "./migrations";
 
 const filename = fileURLToPath(import.meta.url);
@@ -38,7 +40,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Posts, Categories, Portfolio, PortfolioCategories],
+  collections: [Users, Media, Posts, Categories, Portfolio, PortfolioCategories, Leads, Subscribers],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: {

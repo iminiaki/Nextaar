@@ -102,7 +102,7 @@ export function PlanCard({
         ) : null}
         <p className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
           {price.amount}
-          {price.suffix ? <span className="ms-1 text-sm font-normal text-muted-foreground">{price.suffix}</span> : null}
+          {price.suffix ? <>{" "}<span className="text-sm font-normal text-muted-foreground">{price.suffix}</span></> : null}
         </p>
         {price.alt ? <p className="mt-2 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300">{price.alt}</p> : null}
       </div>

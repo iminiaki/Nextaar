@@ -101,6 +101,7 @@ export function SiteFooter({
               />
               <h2 className="mb-3 text-sm font-semibold">{newsletter.title}</h2>
               <form action={formAction} className="flex max-w-lg gap-2">
+                <input type="hidden" name="locale" value={locale} />
                 <Input
                   type="email"
                   name="email"

@@ -14,6 +14,7 @@ import { WebMcpTools } from "@/components/webmcp-tools"
 import { getDictionary, isLocale, isRTL, type Locale } from "@/lib/i18n"
 import { getLatestPostLinks } from "@/lib/latest-posts"
 import { services } from "@/lib/content"
+import { getMegaMenuServices } from "@/lib/services"
 import {
   buildOrganizationSchema,
   buildWebSiteSchema,
@@ -68,7 +69,15 @@ export default async function LocaleLayout({
       <LocaleProvider locale={locale}>
         <DeferredChrome />
         <div className="relative">
-          <Navbar locale={locale} nav={dict.nav} servicesMenu={dict.home.servicesFeatures.items} />
+          <Navbar
+            locale={locale}
+            nav={dict.nav}
+            megaMenu={getMegaMenuServices(
+              locale,
+              Object.fromEntries(services.map((s) => [s.slug, s.title[locale]])),
+              (path) => localeHref(locale, path)
+            )}
+          />
           <main className="relative overflow-x-clip">
             <Suspense fallback={null}>
               <Breadcrumbs locale={locale} />

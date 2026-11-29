@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ModeToggle } from "./mode-toggle"
 import { LanguageSwitcher } from "./language-switcher"
-import { ChevronDown, Code2, Megaphone, Menu, Search, Sparkles, XIcon } from "lucide-react"
+import { ChevronDown, Menu, XIcon } from "lucide-react"
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet"
 import { isRTL, type Locale } from "@/lib/i18n"
 import Image from "next/image"
@@ -12,21 +12,17 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useEffect, useRef, useState } from "react"
 import { localePrefix } from "@/lib/locale-path"
-
-type ServiceMenuItem = {
-  title: string
-  desc: string
-  href: string
-}
+import { MegaMenuPanel, MEGA_MENU_COPY } from "@/components/mega-menu"
+import type { MegaMenuService } from "@/lib/services"
 
 export function Navbar({
   locale,
   nav,
-  servicesMenu,
+  megaMenu,
 }: {
   locale: Locale
   nav: { home: string; about: string; services: string; portfolio: string; blog: string; contact: string; nextaar: string; }
-  servicesMenu: ServiceMenuItem[]
+  megaMenu: MegaMenuService[]
 }) {
   const base = localePrefix(locale)
   const home = base || "/"
@@ -39,31 +35,13 @@ export function Navbar({
   const headerRef = useRef<HTMLElement | null>(null)
   const servicesWrapRef = useRef<HTMLDivElement | null>(null)
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const servicesIcons = [Code2, Sparkles, Search, Megaphone] as const
   const [indicator, setIndicator] = useState<{ left: number; top: number; visible: boolean }>(
     { left: 0, top: 0, visible: false }
   )
-  const menuText =
-    locale === "fa"
-      ? {
-          quickLabel: "سرویس‌ها",
-          featuredTitle: "راهکار مناسب بیزنس شما",
-          featuredDesc: "از طراحی تا توسعه و رشد، سرویس‌ها را بر اساس مرحله کسب‌وکارتان انتخاب کنید.",
-          viewAll: "مشاهده همه خدمات",
-        }
-      : locale === "ar"
-        ? {
-            quickLabel: "الخدمات",
-            featuredTitle: "حلول مصممة لعملك",
-            featuredDesc: "اختر الخدمة المناسبة لمرحلة نمو عملك، من التصميم حتى التطوير والتسويق.",
-            viewAll: "عرض جميع الخدمات",
-          }
-        : {
-            quickLabel: "Services",
-            featuredTitle: "Solutions tailored to your business",
-            featuredDesc: "Pick the right service for your current growth stage, from design and development to marketing.",
-            viewAll: "View all services",
-          }
+  const servicesTriggerRef = useRef<HTMLAnchorElement | null>(null)
+  // Set when Escape returns focus to the trigger, so that focus does not reopen the menu.
+  const skipFocusOpenRef = useRef(false)
+  const menuCopy = MEGA_MENU_COPY[locale] ?? MEGA_MENU_COPY.en
 
   const openServicesMenu = () => {
     if (closeTimerRef.current) {
@@ -80,6 +58,23 @@ export function Navbar({
       closeTimerRef.current = null
     }, 140)
   }
+
+  // Close after navigating, and on Escape (returning focus to the trigger).
+  useEffect(() => {
+    setIsServicesOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
+    if (!isServicesOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setIsServicesOpen(false)
+      skipFocusOpenRef.current = true
+      servicesTriggerRef.current?.focus()
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [isServicesOpen])
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
@@ -200,7 +195,17 @@ export function Navbar({
                 isActiveStartsWith(`${base}/services`) ? "text-foreground" : "text-muted-foreground"
               )}
               aria-current={isActiveStartsWith(`${base}/services`) ? "page" : undefined}
-              onFocus={openServicesMenu}
+              aria-haspopup="true"
+              aria-expanded={isServicesOpen}
+              aria-controls="services-mega-menu"
+              ref={servicesTriggerRef}
+              onFocus={() => {
+                if (skipFocusOpenRef.current) {
+                  skipFocusOpenRef.current = false
+                  return
+                }
+                openServicesMenu()
+              }}
             >
               {nav.services}
               <ChevronDown
@@ -210,60 +215,23 @@ export function Navbar({
 
             <div
               className={cn(
-                "fixed left-1/2 z-40 w-[min(94vw,860px)] -translate-x-1/2",
+                "fixed left-1/2 z-40 w-[min(94vw,920px)] -translate-x-1/2 transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none",
                 isServicesOpen
-                  ? "pointer-events-auto visible opacity-100"
-                  : "pointer-events-none invisible opacity-0"
+                  ? "pointer-events-auto visible translate-y-0 opacity-100"
+                  : "pointer-events-none invisible -translate-y-1 opacity-0"
               )}
               style={{ top: servicesMenuTop }}
               onPointerEnter={openServicesMenu}
               onPointerLeave={closeServicesMenuSoon}
             >
-              <div className="rounded-2xl border bg-background/95 p-5 shadow-xl backdrop-blur">
-                <div className="mb-4 flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    {menuText.quickLabel}
-                  </p>
-                  <Link href={`${base}/services`} className="text-xs font-medium text-primary hover:underline">
-                    {menuText.viewAll}
-                  </Link>
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-12" dir={rtl ? "rtl" : "ltr"}>
-                  <div className="rounded-xl border border-primary/20 bg-gradient-to-br from-primary/12 via-primary/5 to-blue-500/8 p-4 lg:col-span-4">
-                    <p className="text-sm font-semibold text-foreground">{menuText.featuredTitle}</p>
-                    <p className="mt-2 text-xs leading-6 text-muted-foreground">{menuText.featuredDesc}</p>
-                    <Link href={`${base}/services`} className="mt-4 inline-flex">
-                      <Button size="sm" className="h-8">
-                        {menuText.viewAll}
-                      </Button>
-                    </Link>
-                  </div>
-
-                  <div className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
-                    {servicesMenu.slice(0, 4).map((item, i) => {
-                      const Icon = servicesIcons[i % servicesIcons.length]
-                      return (
-                        <Link
-                          key={`${item.title}-${i}`}
-                          href={item.href}
-                          className="group rounded-xl border border-border/60 p-3 transition hover:border-primary/35 hover:bg-accent/30"
-                        >
-                          <div className="flex items-start gap-3">
-                            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                              <Icon className="h-4 w-4" />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="line-clamp-1 text-sm font-medium text-foreground">{item.title}</p>
-                              <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">{item.desc}</p>
-                            </div>
-                          </div>
-                        </Link>
-                      )
-                    })}
-                  </div>
-                </div>
-              </div>
+              <MegaMenuPanel
+                id="services-mega-menu"
+                locale={locale}
+                rtl={rtl}
+                base={base}
+                services={megaMenu}
+                onNavigate={() => setIsServicesOpen(false)}
+              />
             </div>
           </div>
           <Link
@@ -345,21 +313,45 @@ export function Navbar({
                     {nav.home}
                   </Link>
                 </SheetClose>
-                <SheetClose asChild>
-                  <Link
-                    href={`${base}/services`}
+                <details className="group/services rounded-md" open={isActiveStartsWith(`${base}/services`)}>
+                  <summary
                     className={cn(
-                      "rounded-md px-3 py-2 text-base",
+                      "flex cursor-pointer list-none items-center justify-between rounded-md px-3 py-2 text-base [&::-webkit-details-marker]:hidden",
                       isActiveStartsWith(`${base}/services`)
-                                              ? `bg-accent/80 text-foreground before:absolute ${rtl ? "before:-right-1" : "before:-left-1"} before:bg-[#a30098] before:w-2 before:h-6 before:-z-10 before:rounded`
-
-                      : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                        ? "bg-accent/80 text-foreground"
+                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
                     )}
-                    aria-current={isActiveStartsWith(`${base}/services`) ? "page" : undefined}
                   >
                     {nav.services}
-                  </Link>
-                </SheetClose>
+                    <ChevronDown className="h-4 w-4 transition-transform group-open/services:rotate-180" aria-hidden />
+                  </summary>
+                  <ul className="mt-1 space-y-0.5 ps-3">
+                    {megaMenu.map((service) => (
+                      <li key={service.slug}>
+                        <SheetClose asChild>
+                          <Link
+                            href={service.href}
+                            className="flex items-baseline justify-between gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                            aria-current={pathname === service.href ? "page" : undefined}
+                          >
+                            <span>{service.title}</span>
+                            <span className="shrink-0 text-[11px] font-medium text-brand-accent">{service.startingPrice}</span>
+                          </Link>
+                        </SheetClose>
+                      </li>
+                    ))}
+                    <li>
+                      <SheetClose asChild>
+                        <Link
+                          href={`${base}/services`}
+                          className="block rounded-md px-3 py-2 text-sm font-medium text-foreground hover:bg-accent"
+                        >
+                          {menuCopy.viewAll}
+                        </Link>
+                      </SheetClose>
+                    </li>
+                  </ul>
+                </details>
                 <SheetClose asChild>
                   <Link
                     href={`${base}/portfolio`}
