@@ -1,8 +1,10 @@
 "use client"
 
-import type React from "react"
-
-import { useState } from "react"
+import { useActionState, useEffect, useRef, useState } from "react"
+import { usePathname } from "next/navigation"
+import { CheckCircle2 } from "lucide-react"
+import { submitLead, type LeadState } from "@/app/actions"
+import { useLocale } from "@/components/locale-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { PhoneInput } from "@/components/ui/phone-input"
@@ -31,6 +33,12 @@ export function ContactForm({
   send,
   success,
   onSuccess,
+  services,
+  defaultService,
+  serviceLabel,
+  serviceNotSure,
+  sending,
+  error,
 }: {
   id?: string
   /** When true, renders only the form (no outer section/card/glows) so it can be embedded, e.g. in a dialog. */
@@ -49,21 +57,34 @@ export function ContactForm({
   send: string
   success: string
   onSuccess?: () => void
+  /** Optional service picker. Leave out `services` to hide it (e.g. in the plan dialog). */
+  services?: { value: string; label: string }[]
+  defaultService?: string
+  serviceLabel?: string
+  serviceNotSure?: string
+  sending?: string
+  error?: string
 }) {
-  const [done, setDone] = useState(false)
+  const { locale } = useLocale()
+  const pathname = usePathname()
   const [phone, setPhone] = useState("")
+  const formRef = useRef<HTMLFormElement>(null)
+  const [state, formAction, pending] = useActionState<LeadState, FormData>(submitLead, { status: "idle" })
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    await new Promise((r) => setTimeout(r, 700))
-    setDone(true)
+  useEffect(() => {
+    if (state.status !== "ok") return
+    formRef.current?.reset()
+    setPhone("")
     onSuccess?.()
-    setTimeout(() => setDone(false), 2000)
-  }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state])
+
+  const phoneCountry = locale === "fa" ? "ir" : locale === "ar" ? "ae" : "us"
 
   const form = (
     <form
-      onSubmit={onSubmit}
+      ref={formRef}
+      action={formAction}
       className="relative z-0 space-y-4"
       {...webMcpAttrs({
         toolname: "request_proposal",
@@ -71,6 +92,13 @@ export function ContactForm({
           "Send Lastaar a project enquiry or proposal request. Only submit when the user asked you to and provided their details.",
       })}
     >
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="source" value={pathname ?? ""} />
+      {/* Honeypot for bots: hidden from people and assistive tech. */}
+      <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor={`${id}-website`}>Website</label>
+        <input id={`${id}-website`} name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <label htmlFor={`${id}-name`} className="text-sm font-medium">
@@ -96,7 +124,7 @@ export function ContactForm({
           {phoneLabel}
         </label>
         <PhoneInput
-          defaultCountry="us"
+          defaultCountry={phoneCountry}
           value={phone}
           onChange={setPhone}
           forceDialCode
@@ -109,16 +137,49 @@ export function ContactForm({
           }}
         />
       </div>
+      {services?.length ? (
+        <div className="grid gap-2">
+          <label htmlFor={`${id}-service`} className="text-sm font-medium">
+            {serviceLabel ?? "Service"}
+          </label>
+          <select
+            id={`${id}-service`}
+            name="service"
+            defaultValue={defaultService ?? "not-sure"}
+            className="h-10 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 dark:bg-input/30"
+            {...webMcpAttrs({ toolparamdescription: "Which service the enquiry is about" })}
+          >
+            {services.map((service) => (
+              <option key={service.value} value={service.value}>
+                {service.label}
+              </option>
+            ))}
+            <option value="not-sure">{serviceNotSure ?? "Not sure yet"}</option>
+          </select>
+        </div>
+      ) : null}
       <div className="grid gap-2">
         <label htmlFor={`${id}-message`} className="text-sm font-medium">
           {messageLabel}
         </label>
         <Textarea id={`${id}-message`} name="message" required rows={5} placeholder={messagePlaceholder} {...webMcpAttrs({ toolparamdescription: "What the user needs: service, goals, timeline and budget if known" })} />
       </div>
-      <Button type="submit" className="w-full sm:w-auto">
-        {send}
+      <Button type="submit" className="w-full sm:w-auto" disabled={pending} aria-disabled={pending}>
+        {pending ? sending ?? "Sending…" : send}
       </Button>
-      {done ? <p className="pt-2 text-sm text-green-600 dark:text-green-400">{success}</p> : null}
+      <div aria-live="polite">
+        {state.status === "ok" ? (
+          <p className="flex items-center gap-2 pt-2 text-sm text-green-700 dark:text-green-400">
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
+            {success}
+          </p>
+        ) : null}
+        {state.status === "invalid" || state.status === "error" ? (
+          <p role="alert" className="pt-2 text-sm text-red-600 dark:text-red-400">
+            {error ?? "Your message couldn't be sent. Please try again."}
+          </p>
+        ) : null}
+      </div>
     </form>
   )
 

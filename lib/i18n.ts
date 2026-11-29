@@ -122,6 +122,10 @@ type Dict = {
     messagePlaceholder: string
     send: string
     success: string
+    serviceLabel: string
+    serviceNotSure: string
+    sending: string
+    error: string
     locationsTitle: string
     locations: { city: string; address: string; phone: string }[]
   }
@@ -178,7 +182,7 @@ const dictionaries: Record<Locale, Dict> = {
       portfolio: "Portfolio",
       blog: "Blog",
       contact: "Contact",
-      nextaar: "Nextaar",
+      nextaar: "Lastaar",
       enLangName: "English",
       faLangName: "Persian",
       arLangName: "Arabic",
@@ -587,6 +591,10 @@ const dictionaries: Record<Locale, Dict> = {
       messagePlaceholder: "e.g. We’d like a new marketing website and a rough timeline.",
       send: "Send",
       success: "Thanks! We received your message.",
+      serviceLabel: "What do you need?",
+      serviceNotSure: "Not sure yet",
+      sending: "Sending…",
+      error: "Your message couldn't be sent. Please try again, or email info@lastaar.com.",
       locationsTitle: "Our locations",
       locations: [
         { city: "Tehran, Iran", address: "No. 50, Mousavi, Heravi, Tehran", phone: "021-22954114" },
@@ -675,7 +683,7 @@ const dictionaries: Record<Locale, Dict> = {
       portfolio: "نمونه کارها",
       blog: "بلاگ",
       contact: "تماس",
-      nextaar: "نکستار",
+      nextaar: "لستار",
       enLangName: "انگلیسی",
       faLangName: "فارسی",
       arLangName: "عربی",
@@ -1081,6 +1089,10 @@ const dictionaries: Record<Locale, Dict> = {
       messagePlaceholder: "مثال: می‌خواهیم برای وب‌سایت جدید و زمان‌بندی با شما صحبت کنیم.",
       send: "ارسال",
       success: "متشکریم! پیام شما دریافت شد.",
+      serviceLabel: "به چه خدمتی نیاز دارید؟",
+      serviceNotSure: "هنوز مطمئن نیستم",
+      sending: "در حال ارسال…",
+      error: "ارسال پیام انجام نشد. لطفا دوباره تلاش کنید یا به info@lastaar.com ایمیل بزنید.",
       locationsTitle: "دفاتر ما",
       locations: [
         { city: "تهران، ایران", address: "تهران، هروی، موسوی، پ 50", phone: "021-22954114" },
@@ -1169,7 +1181,7 @@ const dictionaries: Record<Locale, Dict> = {
       portfolio: "الأعمال",
       blog: "المدونة",
       contact: "اتصل",
-      nextaar: "نـکستار",
+      nextaar: "لستار",
       enLangName: "إنجليزي",
       faLangName: "الفارسية",
       arLangName: "عربي",
@@ -1563,6 +1575,10 @@ const dictionaries: Record<Locale, Dict> = {
       messagePlaceholder: "مثال: نرغب في موقع تسويقي جديد ومناقشة الجدول الزمني.",
       send: "إرسال",
       success: "شكرًا لك! استلمنا رسالتك.",
+      serviceLabel: "ما الخدمة التي تحتاجها؟",
+      serviceNotSure: "لست متأكداً بعد",
+      sending: "جارٍ الإرسال…",
+      error: "تعذّر إرسال رسالتك. حاول مرة أخرى أو راسلنا على info@lastaar.com.",
       locationsTitle: "مواقعنا",
       locations: [
         { city: "طهران، إيران", address: "طهران، هروي، موسوي، رقم 50", phone: "021-22954114" },

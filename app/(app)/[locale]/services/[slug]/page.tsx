@@ -151,7 +151,7 @@ export default async function ServiceDetail({ params }: Params) {
             <p className="mt-4 text-sm font-semibold">{getStartingPrice(service, locale)}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button asChild glow="always">
-                <Link href={`${base}/contact`}>
+                <Link href={`${base}/contact?service=${service.slug}`}>
                   {t.getProposal}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                 </Link>
@@ -176,7 +176,7 @@ export default async function ServiceDetail({ params }: Params) {
               <p className="mt-4 text-sm font-semibold">{getStartingPrice(service, locale)}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild glow="always">
-                  <Link href={`${base}/contact`}>
+                  <Link href={`${base}/contact?service=${service.slug}`}>
                     {t.getProposal}
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" />
                   </Link>
@@ -236,7 +236,7 @@ export default async function ServiceDetail({ params }: Params) {
         <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {service.process.map((step, index) => (
             <li key={step.title.en} className="flex flex-col rounded-2xl border bg-card/60 p-5 backdrop-blur">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">
+              <span className="flex h-9 w-8 items-center justify-center bg-primary/10 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)] text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">
                 {(index + 1).toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}
               </span>
               <h3 className="mt-4 font-semibold">{localize(step.title, locale)}</h3>
@@ -315,7 +315,7 @@ export default async function ServiceDetail({ params }: Params) {
               <p className="mt-2 max-w-2xl text-sm leading-7 text-primary-foreground/80">{localize(service.cta.body, locale)}</p>
             </div>
             <Button asChild variant="secondary" className="shrink-0">
-              <Link href={`${base}/contact`}>{t.getProposal}</Link>
+              <Link href={`${base}/contact?service=${service.slug}`}>{t.getProposal}</Link>
             </Button>
           </div>
         </section>

@@ -204,7 +204,7 @@ export default async function ServicesPage({ params }: Params) {
         <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {hub.process.map((step, index) => (
             <li key={step.title.en} className="rounded-2xl border bg-card/60 p-5 backdrop-blur">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">
+              <span className="flex h-9 w-8 items-center justify-center bg-primary/10 [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)] text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">
                 {(index + 1).toLocaleString(locale === "fa" ? "fa-IR" : "en-US")}
               </span>
               <h3 className="mt-4 font-semibold">{localize(step.title, locale)}</h3>

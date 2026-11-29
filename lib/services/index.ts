@@ -364,3 +364,31 @@ export const servicesHub = {
     },
   } satisfies { title: L; body: L },
 }
+
+/** Serializable data for the header mega menu (built on the server, rendered by components/navbar.tsx). */
+export type MegaMenuService = {
+  slug: string
+  title: string
+  summary: string
+  href: string
+  startingPrice: string
+  image: string | null
+}
+
+export function getMegaMenuServices(
+  locale: Locale,
+  titles: Record<string, string>,
+  hrefFor: (path: string) => string
+): MegaMenuService[] {
+  return serviceContents.map((service) => {
+    const href = hrefFor(`/services/${service.slug}`)
+    return {
+      slug: service.slug,
+      title: titles[service.slug] ?? localize(service.h1, locale),
+      summary: localize(service.eyebrow, locale),
+      href,
+      startingPrice: getStartingPrice(service, locale),
+      image: service.heroImage ?? null,
+    }
+  })
+}
