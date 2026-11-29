@@ -49,9 +49,7 @@ export function PlanContactDialog({
       <DialogTrigger asChild>
         <Button
           type="button"
-          className={`mt-auto w-full rounded-xl ${
-            featured ? "shadow-lg shadow-primary/25" : "bg-background text-foreground hover:bg-accent"
-          }`}
+          className="mt-auto w-full"
           variant={featured ? "default" : "outline"}
         >
           {triggerLabel}

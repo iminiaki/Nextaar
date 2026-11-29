@@ -3,14 +3,7 @@
 import type React from "react"
 
 import { useLayoutEffect, useRef } from "react"
-import gsap from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { cn } from "@/lib/utils"
-
-gsap.registerPlugin(ScrollTrigger)
-
-const DEFAULT_START = "top 78%"
-const DEFAULT_END = "bottom 28%"
 
 type Props = {
   children: React.ReactNode
@@ -20,17 +13,33 @@ type Props = {
   staggerChildren?: boolean
   stagger?: number
   className?: string
-  /** ScrollTrigger start (default matches portfolio / services sections). */
-  start?: string
-  end?: string
   /**
-   * ScrollTrigger toggleActions (onEnter, onLeave, onEnterBack, onLeaveBack).
-   * Default re-hides when scrolling past; use `"play none none none"` for one-shot reveal
-   * (e.g. forms with expanding UI so leave-back does not reset opacity).
+   * Viewport line (as "top N%") the container must cross before it animates in.
+   * Kept compatible with the old ScrollTrigger-based API; only the percentage is used.
    */
+  start?: string
+  /** @deprecated Ignored. Kept so existing call sites compile. */
+  end?: string
+  /** @deprecated Ignored. Reveals are always one-shot. */
   toggleActions?: string
 }
 
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
+
+function startRatio(start: string) {
+  const match = /(\d+(?:\.\d+)?)%/.exec(start)
+  const pct = match ? Number(match[1]) : 78
+  return Math.min(1, Math.max(0, pct / 100))
+}
+
+/**
+ * Fade-and-rise reveal on scroll, without GSAP.
+ *
+ * Content is fully visible in the server HTML. Only containers that start below
+ * the fold are hidden (just before first paint, in a layout effect), so above-the-fold
+ * content such as a hero never waits for JavaScript. That keeps LCP fast and the page
+ * readable with JavaScript disabled or for crawlers.
+ */
 export function RevealOnScroll({
   children,
   y = 18,
@@ -38,48 +47,61 @@ export function RevealOnScroll({
   staggerChildren = false,
   stagger = 0.08,
   className,
-  start = DEFAULT_START,
-  end = DEFAULT_END,
-  toggleActions = "play none none none",
+  start = "top 78%",
 }: Props) {
   const ref = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (typeof IntersectionObserver === "undefined") return
 
-    const targets: Element[] = staggerChildren
-      ? Array.from(el.querySelectorAll("[data-animate]"))
+    const targets: HTMLElement[] = staggerChildren
+      ? Array.from(el.querySelectorAll<HTMLElement>("[data-animate]"))
       : [el]
+    if (targets.length === 0) return
 
-    if (staggerChildren && targets.length === 0) return
+    const line = startRatio(start)
+    // Already on screen at load: leave it alone so it paints immediately.
+    if (el.getBoundingClientRect().top < window.innerHeight * line) return
 
-    const ctx = gsap.context(() => {
-      gsap.set(targets, { y, opacity: 0 })
-      gsap.fromTo(
-        targets,
-        { y, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration,
-          ease: "power2.out",
-          stagger: staggerChildren ? stagger : 0,
-          scrollTrigger: {
-            trigger: el,
-            start,
-            end,
-            toggleActions,
-          },
-        },
-      )
-    }, el)
+    for (const target of targets) {
+      target.style.opacity = "0"
+      target.style.transform = `translate3d(0, ${y}px, 0)`
+    }
 
-    return () => ctx.revert()
-  }, [y, duration, staggerChildren, stagger, start, end, toggleActions])
+    let frame = 0
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        observer.disconnect()
+        frame = requestAnimationFrame(() => {
+          targets.forEach((target, index) => {
+            const delay = staggerChildren ? index * stagger : 0
+            target.style.transition = `opacity ${duration}s ${EASE} ${delay}s, transform ${duration}s ${EASE} ${delay}s`
+            target.style.opacity = "1"
+            target.style.transform = "none"
+          })
+        })
+      },
+      { rootMargin: `0px 0px -${Math.round((1 - line) * 100)}% 0px` },
+    )
+    observer.observe(el)
+
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+      for (const target of targets) {
+        target.style.opacity = ""
+        target.style.transform = ""
+        target.style.transition = ""
+      }
+    }
+  }, [y, duration, staggerChildren, stagger, start])
 
   return (
-    <div ref={ref} className={cn(!staggerChildren && "opacity-0", className)}>
+    <div ref={ref} className={cn(className)}>
       {children}
     </div>
   )

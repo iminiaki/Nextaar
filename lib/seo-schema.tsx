@@ -27,6 +27,7 @@ export function buildOrganizationSchema(locale: Locale) {
     "@type": "Organization",
     "@id": ORG_IDS.organization,
     name: names[locale] ?? names.en,
+    alternateName: locale === "en" ? ["لستار", "Lastaar Agency"] : ["Lastaar", "Lastaar Agency"],
     url: SITE_URL,
     logo: `${SITE_URL}/Nextaar.png`,
     image: `${SITE_URL}/Nextaar.png`,
@@ -85,6 +86,112 @@ export function buildWebPageSchema({
     isPartOf: { "@id": ORG_IDS.website },
     about: { "@id": ORG_IDS.organization },
     dateModified,
+  }
+}
+
+function absolute(path: string) {
+  return path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`
+}
+
+function inLanguage(locale: Locale) {
+  return locale === "fa" ? "fa-IR" : locale === "ar" ? "ar-SA" : "en-US"
+}
+
+export function buildBreadcrumbSchema(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absolute(item.path),
+    })),
+  }
+}
+
+export function buildFaqSchema(faqs: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  }
+}
+
+export type ServiceSchemaOffer = {
+  name: string
+  description: string
+  /** Omitted for custom-quote plans. */
+  price?: number
+  /** Set for recurring plans. */
+  unitText?: string
+}
+
+export function buildServiceSchema({
+  locale,
+  path,
+  name,
+  description,
+  serviceType,
+  offers,
+}: {
+  locale: Locale
+  path: string
+  name: string
+  description: string
+  serviceType: string
+  offers: ServiceSchemaOffer[]
+}) {
+  const url = absolute(path)
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name,
+    description,
+    serviceType,
+    url,
+    inLanguage: inLanguage(locale),
+    provider: { "@id": ORG_IDS.organization },
+    areaServed: ["Worldwide", "IR", "AE", "SA"],
+    availableLanguage: ["en", "fa", "ar"],
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name,
+      itemListElement: offers.map((offer) => ({
+        "@type": "Offer",
+        name: offer.name,
+        description: offer.description,
+        url: `${url}#pricing`,
+        ...(offer.price != null
+          ? {
+              priceSpecification: {
+                "@type": offer.unitText ? "UnitPriceSpecification" : "PriceSpecification",
+                price: offer.price,
+                priceCurrency: "USD",
+                ...(offer.unitText ? { unitText: offer.unitText } : {}),
+              },
+            }
+          : {}),
+      })),
+    },
+  }
+}
+
+export function buildItemListSchema(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: absolute(item.path),
+    })),
   }
 }
 

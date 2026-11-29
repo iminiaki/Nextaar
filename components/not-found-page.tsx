@@ -262,7 +262,7 @@ export function NotFoundPage({ locale: localeProp }: { locale?: Locale }) {
               </Button>
             </Link>
             <Link href={`/${locale}/services`}>
-              <Button size="lg" variant="outline" className="rounded-full bg-background/70 px-7 backdrop-blur-sm">
+              <Button size="lg" variant="outline" className="px-7">
                 {copy.exploreCta}
               </Button>
             </Link>

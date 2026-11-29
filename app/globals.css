@@ -23,7 +23,8 @@ body {
   .fancy-cursor { display: none !important; }
 }
 
-/* Removed unsupported @custom-variant dark (&:is(.dark *)); */
+/* `dark:` follows the theme toggle (next-themes sets .dark on <html>), not only the OS setting. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --background: oklch(1 0 0);
@@ -634,4 +635,135 @@ html[dir="rtl"] .post-prose {
 
 html[dir="rtl"] .post-prose :where(p, li, td, dd, blockquote) {
   line-height: 2;
+}
+/* Lastaar brand palette: purple #a30098 (the site primary) and royal navy #1e1b6b.
+   --brand-purple-light is the same purple mixed with 35% white, for text and light on dark surfaces. */
+:root {
+  --brand-purple: #a30098;
+  --brand-navy: #1e1b6b;
+  --brand-purple-light: #c359bc;
+  /* Accent text, WCAG AA for small text: purple on light (6.98:1), light purple on dark (5.16:1). */
+  --brand-accent-text: var(--brand-purple);
+
+  /* Glow buttons: both tiers carry purple + navy rim lights; the gray body tells them apart.
+     Primary is always the strongest contrast against the page; secondary sits close to the page. */
+  --btn-primary-bg: #18181b;          /* zinc-900 on a light page */
+  --btn-primary-fg: #ffffff;
+  --btn-primary-blend: plus-lighter;  /* lights add up on a dark body */
+  --btn-primary-ring: rgb(255 255 255 / 0.08);
+  --btn-primary-shadow: 0 8px 22px -12px rgb(24 24 27 / 0.7);
+  --btn-secondary-bg: #f4f4f5;        /* zinc-100 */
+  --btn-secondary-bg-hover: #e4e4e7;
+  --btn-secondary-fg: #18181b;
+  --btn-secondary-blend: normal;      /* additive light would wash out to white on a light body */
+  --btn-secondary-ring: rgb(24 24 27 / 0.08);
+  --btn-secondary-shadow: 0 1px 2px rgb(24 24 27 / 0.06);
+}
+.dark {
+  --brand-accent-text: var(--brand-purple-light);
+
+  --btn-primary-bg: #e4e4e7;          /* zinc-200 on a dark page */
+  --btn-primary-fg: #18181b;
+  --btn-primary-blend: normal;
+  --btn-primary-ring: rgb(24 24 27 / 0.1);
+  --btn-primary-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.8);
+  --btn-secondary-bg: #27272a;        /* zinc-800 */
+  --btn-secondary-bg-hover: #3f3f46;
+  --btn-secondary-fg: #fafafa;
+  --btn-secondary-blend: plus-lighter;
+  --btn-secondary-ring: rgb(255 255 255 / 0.08);
+  --btn-secondary-shadow: 0 0 0.35em 0.06em rgb(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-purple-light: var(--brand-purple-light);
+  --color-brand-accent: var(--brand-accent-text);
+}
+
+/* Glow button (components/ui/glow-button.tsx). Rim lights are painted by `useGlow` into --glow-arcs.
+   Layered as components so Tailwind size/spacing utilities on <Button> still win. */
+@layer components {
+  .glow-btn {
+    --glow-ring: max(1px, 0.095em);
+    --glow-blur: 0.072em;
+    --glow-haze: 0.145em;
+    --glow-blend: var(--btn-primary-blend);
+    position: relative;
+    border-radius: 9999px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-primary-ring), var(--btn-primary-shadow);
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .glow-btn.glow-secondary {
+    --glow-blend: var(--btn-secondary-blend);
+    background: var(--btn-secondary-bg);
+    color: var(--btn-secondary-fg);
+    box-shadow: inset 0 0 0 1px var(--btn-secondary-ring), var(--btn-secondary-shadow);
+  }
+  .glow-btn.glow-secondary:hover {
+    background: var(--btn-secondary-bg-hover);
+  }
+  .glow-btn:focus-visible {
+    outline: 2px solid var(--brand-accent-text);
+    outline-offset: 3px;
+  }
+  .glow-btn-standalone {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    padding: 0.95em 2.3em;
+    border: 0;
+    font: inherit;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .glow-btn-standalone:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .glow-label {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+  }
+  .glow-fx {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: var(--glow-blend, plus-lighter);
+  }
+  .glow-fx[data-layer="bloom"] {
+    filter: blur(var(--glow-blur));
+  }
+  .glow-fx[data-layer="haze"] {
+    filter: blur(var(--glow-haze));
+    opacity: 0.45;
+  }
+  .glow-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--glow-ring);
+    background: var(--glow-arcs, none);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .glow-fx[data-layer] .glow-ring {
+    inset: calc(var(--glow-ring) * -0.25);
+    padding: calc(var(--glow-ring) * 1.5);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glow-btn { transition: none; }
+  }
 }

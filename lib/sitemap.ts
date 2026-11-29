@@ -63,9 +63,10 @@ function localeUrls(
     lastmod,
     changefreq: options.changefreq,
     priority: options.priority,
-    alternates: Object.fromEntries(
-      LOCALES.map((l) => [l, `${SITE_URL}/${l}${path}`])
-    ),
+    alternates: {
+      ...Object.fromEntries(LOCALES.map((l) => [l, `${SITE_URL}/${l}${path}`])),
+      "x-default": `${SITE_URL}/en${path}`,
+    },
   }))
 }
 

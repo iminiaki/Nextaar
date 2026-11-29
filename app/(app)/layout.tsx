@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import localFont from "next/font/local";
 import "../globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -63,7 +62,7 @@ export default function RootLayout({
     <html
       lang="en"
       dir="ltr"
-      className={`${GeistSans.variable} ${Peyda.variable} ${GeistMono.variable}`}
+      className={`${GeistSans.variable} ${Peyda.variable}`}
       suppressHydrationWarning
     >
       <head>
