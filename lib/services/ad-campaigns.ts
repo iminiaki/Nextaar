@@ -28,6 +28,12 @@ export const adCampaigns: ServiceContent = {
     fa: "کمپین‌های تبلیغاتی گوگل، اینستاگرام و فیسبوک را با ردیابی قابل اعتماد برنامه‌ریزی، اجرا و بهینه می‌کنیم تا هر تصمیم درباره بودجه بر اساس لید و فروش باشد، نه کلیک.",
     ar: "نخطط ونطلق ونحسّن الحملات المدفوعة على Google وإنستغرام وفيسبوك بتتبع موثوق، ليكون كل قرار في الميزانية مبنياً على العملاء والمبيعات لا النقرات.",
   },
+  heroImage: "/services/ad-campaigns.webp",
+  heroAlt: {
+    en: "Google Ads and Meta campaign dashboard with rising performance charts",
+    fa: "داشبورد کمپین گوگل ادز و متا با نمودارهای عملکرد رو به رشد",
+    ar: "لوحة حملات Google Ads وMeta مع مخططات أداء متصاعدة",
+  },
   startingUsd: 600,
   hubPoints: {
     en: ["Google Search and Performance Max", "Instagram and Facebook ads", "Conversion tracking and reporting"],
