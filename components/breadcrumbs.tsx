@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation"
 import { ChevronRight, Home } from "lucide-react"
 import { isRTL, type Locale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { localeHref } from "@/lib/locale-path"
 
 const routeLabels: Record<Locale, Record<string, string>> = {
   en: {
@@ -189,25 +190,25 @@ export function Breadcrumbs({ locale }: { locale: Locale }) {
   const items = useMemo<BreadcrumbItem[]>(() => {
     const homeItem = {
       label: routeLabels[locale].home,
-      href: `/${locale}`,
+      href: localeHref(locale),
     }
 
     if (isBlogPost && postSlug) {
       const blogItem = {
         label: routeLabels[locale].blog,
-        href: `/${locale}/blog`,
+        href: localeHref(locale, `/blog`),
       }
       const categoryItem = blogPost?.category
         ? {
             label: blogPost.category.label,
             href: blogPost.category.slug
-              ? `/${locale}/blog?category=${encodeURIComponent(blogPost.category.slug)}`
-              : `/${locale}/blog`,
+              ? localeHref(locale, `/blog?category=${encodeURIComponent(blogPost.category.slug)}`)
+              : localeHref(locale, `/blog`),
           }
         : undefined
       const postItem = {
         label: blogPost?.title ?? getSegmentLabel(postSlug, locale),
-        href: `/${locale}/blog/${postSlug}`,
+        href: localeHref(locale, `/blog/${postSlug}`),
       }
 
       return [homeItem, blogItem, ...(categoryItem ? [categoryItem] : []), postItem]
@@ -216,11 +217,11 @@ export function Breadcrumbs({ locale }: { locale: Locale }) {
     if (isBlogCategory && categorySlug) {
       const blogItem = {
         label: routeLabels[locale].blog,
-        href: `/${locale}/blog`,
+        href: localeHref(locale, `/blog`),
       }
       const categoryItem = {
         label: blogCategory?.label ?? getSegmentLabel(categorySlug, locale),
-        href: `/${locale}/blog?category=${encodeURIComponent(categorySlug)}`,
+        href: localeHref(locale, `/blog?category=${encodeURIComponent(categorySlug)}`),
       }
 
       return [homeItem, blogItem, categoryItem]
@@ -230,7 +231,7 @@ export function Breadcrumbs({ locale }: { locale: Locale }) {
       homeItem,
       ...routeSegments.map((segment, index) => ({
         label: getSegmentLabel(segment, locale),
-        href: `/${locale}/${routeSegments.slice(0, index + 1).join("/")}`,
+        href: localeHref(locale, `/${routeSegments.slice(0, index + 1).join("/")}`),
       })),
     ]
   }, [blogCategory, blogPost, categorySlug, isBlogCategory, isBlogPost, locale, postSlug, routeSegments])

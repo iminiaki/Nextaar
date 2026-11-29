@@ -8,6 +8,12 @@ import { Input } from "@/components/ui/input"
 import { PhoneInput } from "@/components/ui/phone-input"
 import { Textarea } from "@/components/ui/textarea"
 
+
+/** Declarative WebMCP attributes (https://github.com/webmachinelearning/webmcp). Not in React's DOM types yet. */
+function webMcpAttrs(attrs: { toolname?: string; tooldescription?: string; toolparamdescription?: string }) {
+  return attrs as Record<string, string>
+}
+
 export function ContactForm({
   id = "contact",
   bare = false,
@@ -56,26 +62,34 @@ export function ContactForm({
   }
 
   const form = (
-    <form onSubmit={onSubmit} className="relative z-0 space-y-4">
+    <form
+      onSubmit={onSubmit}
+      className="relative z-0 space-y-4"
+      {...webMcpAttrs({
+        toolname: "request_proposal",
+        tooldescription:
+          "Send Lastaar a project enquiry or proposal request. Only submit when the user asked you to and provided their details.",
+      })}
+    >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="grid gap-2">
           <label htmlFor={`${id}-name`} className="text-sm font-medium">
             {nameLabel}
           </label>
-          <Input id={`${id}-name`} name="name" required placeholder={namePlaceholder} />
+          <Input id={`${id}-name`} name="name" required placeholder={namePlaceholder} {...webMcpAttrs({ toolparamdescription: "Full name of the person making the request" })} />
         </div>
         <div className="grid gap-2">
           <label htmlFor={`${id}-company`} className="text-sm font-medium">
             {companyLabel}
           </label>
-          <Input id={`${id}-company`} name="company" required placeholder={companyPlaceholder} />
+          <Input id={`${id}-company`} name="company" required placeholder={companyPlaceholder} {...webMcpAttrs({ toolparamdescription: "Company or brand name" })} />
         </div>
       </div>
       <div className="grid gap-2">
         <label htmlFor={`${id}-email`} className="text-sm font-medium">
           {emailLabel}
         </label>
-        <Input id={`${id}-email`} name="email" type="email" required placeholder={emailPlaceholder} />
+        <Input id={`${id}-email`} name="email" type="email" required placeholder={emailPlaceholder} {...webMcpAttrs({ toolparamdescription: "Email address for the reply" })} />
       </div>
       <div className="grid gap-2">
         <label htmlFor={`${id}-phone`} className="text-sm font-medium">
@@ -91,6 +105,7 @@ export function ContactForm({
             name: "phone",
             required: true,
             "aria-label": phoneLabel,
+            ...webMcpAttrs({ toolparamdescription: "Phone number with country code, e.g. +971501234567" }),
           }}
         />
       </div>
@@ -98,7 +113,7 @@ export function ContactForm({
         <label htmlFor={`${id}-message`} className="text-sm font-medium">
           {messageLabel}
         </label>
-        <Textarea id={`${id}-message`} name="message" required rows={5} placeholder={messagePlaceholder} />
+        <Textarea id={`${id}-message`} name="message" required rows={5} placeholder={messagePlaceholder} {...webMcpAttrs({ toolparamdescription: "What the user needs: service, goals, timeline and budget if known" })} />
       </div>
       <Button type="submit" className="w-full sm:w-auto">
         {send}

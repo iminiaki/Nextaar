@@ -2,6 +2,7 @@ import { draftMode } from "next/headers";
 import { redirect } from "next/navigation";
 import { getPayload } from "payload";
 import payloadConfig from "@/payload.config";
+import { localeHref } from "@/lib/locale-path";
 
 function slugify(val: string): string {
   const base = (val || "").toString().normalize("NFKD").trim().toLowerCase();
@@ -16,8 +17,9 @@ function slugify(val: string): string {
 function buildPathFromSlug(rawSlug: string, locale: string | null): string {
   const normalizedSlug = rawSlug.startsWith("/") ? rawSlug : rawSlug.trim();
   if (normalizedSlug.startsWith("/")) return normalizedSlug;
-  const safeLocale = locale && /^[a-z]{2}$/i.test(locale) ? locale : "en";
-  return `/${safeLocale}/blog/${normalizedSlug}`;
+  const safeLocale = locale && /^(en|fa|ar)$/i.test(locale) ? locale.toLowerCase() : "en";
+  // English posts live at /blog/<slug>; Persian and Arabic at /fa/blog/<slug>, /ar/blog/<slug>.
+  return localeHref(safeLocale, `/blog/${normalizedSlug}`);
 }
 
 export async function GET(request: Request) {
@@ -37,14 +39,15 @@ export async function GET(request: Request) {
 
   let path: string | null = null;
 
-  // Validate blog post path if it matches /:locale/blog/:slug
+  // Validate blog post path if it matches /blog/:slug (English) or /:locale/blog/:slug
   const payload = await getPayload({ config: payloadConfig });
 
   if (slugParam && slugParam.trim() !== "") {
     path = buildPathFromSlug(slugParam, locale);
-    const match = path.match(/^\/(\w{2})\/blog\/([^/?#]+)/);
+    const match = path.match(/^(?:\/(fa|ar))?\/blog\/([^/?#]+)/);
     if (match) {
-      const [, loc, blogSlug] = match;
+      const loc = match[1] ?? "en";
+      const blogSlug = match[2];
       const result = await payload.find({
         collection: "posts" as any,
         where: { slug: { equals: blogSlug } },

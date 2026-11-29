@@ -15,7 +15,7 @@ export function Hero({
   ctaSecondary,
   stats,
   scroll,
-  baseHref = "/en",
+  baseHref = "",
 }: {
   eyebrow: string
   title: string

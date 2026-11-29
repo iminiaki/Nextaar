@@ -10,6 +10,7 @@ import { RichText } from "@payloadcms/richtext-lexical/react"
 import { findPortfolioBySlug } from "@/lib/payload-queries"
 import { buildPageMetadata } from "@/lib/metadata"
 import { getMediaSrc } from "@/lib/media"
+import { localeHref } from "@/lib/locale-path"
 
 export const revalidate = 3600
 
@@ -119,7 +120,7 @@ export default async function PortfolioDetail({
           <div className="relative grid gap-8 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
               <Link
-                href={`/${locale}/portfolio`}
+                href={localeHref(locale, `/portfolio`)}
                 className="mb-6 inline-flex text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 {t.back}
@@ -131,13 +132,13 @@ export default async function PortfolioDetail({
               ) : null}
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild>
-                  <Link href={`/${locale}/contact`}>
+                  <Link href={localeHref(locale, `/contact`)}>
                     {t.startProject}
                     <ArrowRight className={`h-4 w-4 ${rtl ? "rotate-180" : ""}`} />
                   </Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link href={`/${locale}/portfolio`}>{t.viewPortfolio}</Link>
+                  <Link href={localeHref(locale, `/portfolio`)}>{t.viewPortfolio}</Link>
                 </Button>
               </div>
             </div>
@@ -218,7 +219,7 @@ export default async function PortfolioDetail({
               </div>
               <p className="text-sm leading-7 text-muted-foreground">{dict.home.why.subtitle}</p>
               <Button asChild className="mt-5 w-full">
-                <Link href={`/${locale}/contact`}>{t.startProject}</Link>
+                <Link href={localeHref(locale, `/contact`)}>{t.startProject}</Link>
               </Button>
             </div>
 
@@ -245,7 +246,7 @@ export default async function PortfolioDetail({
             <h2 className="text-2xl font-semibold">{t.ctaTitle}</h2>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">{t.ctaBody}</p>
             <Button asChild className="mt-6">
-              <Link href={`/${locale}/contact`}>
+              <Link href={localeHref(locale, `/contact`)}>
                 {dict.hero.ctaPrimary}
                 <ArrowRight className={`h-4 w-4 ${rtl ? "rotate-180" : ""}`} />
               </Link>

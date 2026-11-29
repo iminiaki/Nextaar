@@ -14,6 +14,7 @@ import {
   getPostCategoryCounts,
 } from "@/lib/payload-queries"
 import { buildPageMetadata, getPageTopic } from "@/lib/metadata"
+import { localePrefix } from "@/lib/locale-path"
 
 export const revalidate = 3600
 
@@ -83,7 +84,7 @@ export default async function BlogPage({
 }) {
   const dict = await getDictionary(params.locale)
   const c = dict.pages.blog
-  const base = `/${params.locale}`
+  const base = localePrefix(params.locale)
   const activeCategory = searchParams?.category
   const searchQuery = searchParams?.q?.trim() ?? ""
   const requestedPage = Number.parseInt(searchParams?.page ?? "1", 10)

@@ -30,6 +30,7 @@ import {
   SectionHeading,
   ServicePortfolio,
 } from "@/components/services/service-sections"
+import { localeHref, localePrefix } from "@/lib/locale-path"
 
 export const revalidate = 3600
 
@@ -66,7 +67,7 @@ export async function generateStaticParams() {
 }
 
 function serviceSchemas(service: ServiceContent, locale: Locale) {
-  const path = `/${locale}/services/${service.slug}`
+  const path = localeHref(locale, `/services/${service.slug}`)
   const name = localize(service.h1, locale)
   const description = localize(service.metaDescription, locale)
   const crumbs = breadcrumbLabels[locale]
@@ -75,8 +76,8 @@ function serviceSchemas(service: ServiceContent, locale: Locale) {
   return [
     buildWebPageSchema({ locale, path, title: localize(service.seoTitle, locale), description }),
     buildBreadcrumbSchema([
-      { name: crumbs.home, path: `/${locale}` },
-      { name: crumbs.services, path: `/${locale}/services` },
+      { name: crumbs.home, path: localeHref(locale) },
+      { name: crumbs.services, path: localeHref(locale, `/services`) },
       { name: navTitle, path },
     ]),
     buildServiceSchema({
@@ -107,7 +108,7 @@ export default async function ServiceDetail({ params }: Params) {
   const rtl = isRTL(locale)
   const t = serviceUi[locale]
   const dict = await getDictionary(locale)
-  const base = `/${locale}`
+  const base = localePrefix(locale)
   const related = serviceContents.filter((s) => s.slug !== service.slug)
   const icon = services.find((s) => s.slug === service.slug)?.image
   const heroArt = service.heroImage

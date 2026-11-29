@@ -4,27 +4,85 @@ import {
   LOCALE_COOKIE,
   readCountryFromHeaders,
 } from "@/lib/locale-from-geo"
+import { AGENT_LINK_HEADER, AGENT_MARKDOWN_HEADER, AGENT_MARKDOWN_PATH_HEADER } from "@/lib/agent/headers"
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl
+/**
+ * URL scheme: English lives at the root (/services), Persian and Arabic keep a prefix (/fa/services).
+ * Pages still render from app/(app)/[locale]/, so unprefixed paths are rewritten to /en/... here,
+ * and old /en/... URLs get a permanent redirect to their unprefixed form.
+ */
 
-  if (pathname !== "/") {
-    return NextResponse.next()
-  }
+const HOME_PATHS = new Set(["/", "/fa", "/ar"])
+// Machine endpoints, Payload and metadata routes are never localized or rendered as Markdown.
+const NOT_PAGES = /^\/(_next|api|admin|agent-md|mcp|healthz|\.well-known)(\/|$)/
+const PREFIXED = /^\/(fa|ar)(\/|$)/
+const EN_PREFIXED = /^\/en(\/|$)/
 
-  const savedLocale = request.cookies.get(LOCALE_COOKIE)?.value
-  const locale = detectLocale({
-    preferred: savedLocale,
-    country: request.geo?.country ?? readCountryFromHeaders(request.headers),
+function wantsMarkdown(request: NextRequest) {
+  if (request.headers.get(AGENT_MARKDOWN_HEADER) === "internal") return false
+  return /\btext\/markdown\b/i.test(request.headers.get("accept") ?? "")
+}
+
+function preferredLocale(request: NextRequest) {
+  return detectLocale({
+    preferred: request.cookies.get(LOCALE_COOKIE)?.value,
+    country: (request as NextRequest & { geo?: { country?: string } }).geo?.country ?? readCountryFromHeaders(request.headers),
     acceptLanguage: request.headers.get("accept-language"),
   })
+}
 
+export function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl
+  if (NOT_PAGES.test(pathname)) return NextResponse.next()
+
+  // Old English URLs: /en/services -> /services (permanent, keeps rankings and links).
+  if (EN_PREFIXED.test(pathname)) {
+    const url = request.nextUrl.clone()
+    url.pathname = pathname.replace(/^\/en/, "") || "/"
+    return NextResponse.redirect(url, 301)
+  }
+
+  // Markdown for agents: same URL, `Accept: text/markdown` -> Markdown body (see app/agent-md/route.ts).
+  if (wantsMarkdown(request)) {
+    const url = request.nextUrl.clone()
+    url.pathname = "/agent-md"
+    url.search = `?path=${encodeURIComponent(pathname + search)}`
+    // The route handler sees the original URL after a rewrite, so the target path travels in a header.
+    const headers = new Headers(request.headers)
+    headers.set(AGENT_MARKDOWN_PATH_HEADER, pathname + search)
+    const rewrite = NextResponse.rewrite(url, { request: { headers } })
+    rewrite.headers.set("Vary", "Accept")
+    return rewrite
+  }
+
+  // Homepage: Persian/Arabic visitors (saved choice, country or browser language) go to their version;
+  // everyone else, including crawlers, gets English at the root without a redirect.
+  if (pathname === "/" && request.headers.get(AGENT_MARKDOWN_HEADER) !== "internal") {
+    const locale = preferredLocale(request)
+    if (locale !== "en") {
+      const url = request.nextUrl.clone()
+      url.pathname = `/${locale}`
+      const redirect = NextResponse.redirect(url)
+      redirect.headers.set("Link", AGENT_LINK_HEADER)
+      return redirect
+    }
+  }
+
+  if (PREFIXED.test(pathname)) {
+    const response = NextResponse.next()
+    if (HOME_PATHS.has(pathname)) response.headers.set("Link", AGENT_LINK_HEADER)
+    return response
+  }
+
+  // Unprefixed page -> English route.
   const url = request.nextUrl.clone()
-  url.pathname = `/${locale}`
-
-  return NextResponse.redirect(url)
+  url.pathname = pathname === "/" ? "/en" : `/en${pathname}`
+  const response = NextResponse.rewrite(url)
+  if (pathname === "/") response.headers.set("Link", AGENT_LINK_HEADER)
+  return response
 }
 
 export const config = {
-  matcher: ["/"],
+  // Every page route; static assets, images and files with an extension skip middleware.
+  matcher: ["/((?!_next/static|_next/image|api/|admin|favicon\\.ico|.*\\.[a-zA-Z0-9]+$).*)"],
 }

@@ -4,6 +4,7 @@ import { RevealOnScroll } from "@/components/gsap/reveal"
 import { getDictionary, isRTL, type Locale } from "@/lib/i18n"
 import { Button } from "@/components/ui/button"
 import { buildPageMetadata, getPageTopic } from "@/lib/metadata"
+import { localeHref } from "@/lib/locale-path"
 
 export async function generateMetadata({ params }: { params: { locale: Locale } }) {
   const dict = await getDictionary(params.locale)
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: { params: { locale: Locale } 
     locale: params.locale,
     title: getPageTopic("terms", params.locale),
     description: terms.subtitle,
-    path: `/${params.locale}/terms`,
+    path: localeHref(params.locale, `/terms`),
   })
 }
 
@@ -76,7 +77,7 @@ export default async function TermsPage({ params }: { params: { locale: Locale }
           <h2 className="text-xl font-semibold">{terms.contactCta.title}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-7 text-muted-foreground">{terms.contactCta.body}</p>
           <Button asChild className="mt-5">
-            <Link href={`/${params.locale}/contact`}>{terms.contactCta.button}</Link>
+            <Link href={localeHref(params.locale, `/contact`)}>{terms.contactCta.button}</Link>
           </Button>
         </section>
       </RevealOnScroll>

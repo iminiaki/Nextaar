@@ -17,6 +17,7 @@ import {
   JsonLd,
   SITE_LAST_MODIFIED,
 } from "@/lib/seo-schema"
+import { localeHref, localePrefix } from "@/lib/locale-path"
 export const revalidate = 3600
 
 export async function generateMetadata({
@@ -31,7 +32,7 @@ export async function generateMetadata({
     locale,
     title: getHomeTitle(locale).replace(/\s*\|\s*(Lastaar|لستار)\s*$/i, ""),
     description: getSiteDescription(locale),
-    path: `/${locale}`,
+    path: localeHref(locale),
     modifiedTime: SITE_LAST_MODIFIED,
   })
 }
@@ -69,7 +70,7 @@ export default async function Page({
   const { locale: rawLocale } = await params
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "en"
   const dict = await getDictionary(locale)
-  const base = `/${locale}`
+  const base = localePrefix(locale)
   const codingVideoText = {
     en: {
       eyebrow: "Engineering in motion",
@@ -111,7 +112,7 @@ export default async function Page({
       <JsonLd
         data={buildWebPageSchema({
           locale,
-          path: `/${locale}`,
+          path: localeHref(locale),
           title: getHomeTitle(locale),
           description: getSiteDescription(locale),
           dateModified: SITE_LAST_MODIFIED,

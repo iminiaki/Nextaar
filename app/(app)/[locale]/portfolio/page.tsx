@@ -4,6 +4,7 @@ import { getMediaSrc } from "@/lib/media"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { findPortfolio } from "@/lib/payload-queries"
 import { buildPageMetadata, getPageTopic } from "@/lib/metadata"
+import { localePrefix } from "@/lib/locale-path"
 
 export const revalidate = 3600
 
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: { params: { locale: Locale } 
 export default async function PortfolioPage({ params }: { params: { locale: Locale } }) {
   const dict = await getDictionary(params.locale)
   const c = dict.pages.portfolio
-  const base = `/${params.locale}`
+  const base = localePrefix(params.locale)
   const { docs: items } = await findPortfolio({ locale: params.locale, limit: 100, depth: 1 })
 
   return (

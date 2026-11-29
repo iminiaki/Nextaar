@@ -1,6 +1,7 @@
 import type { Locale } from "@/lib/i18n"
 import { getPayloadClient } from "@/lib/payload-queries"
 import { SITE_LAST_MODIFIED } from "@/lib/seo-schema"
+import { localeHref } from "@/lib/locale-path"
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lastaar.com"
 export const LOCALES: Locale[] = ["en", "fa", "ar"]
@@ -59,13 +60,13 @@ function localeUrls(
 ): SitemapUrl[] {
   const lastmod = toIso(options.lastmod ?? SITE_LAST_MODIFIED)
   return LOCALES.map((locale) => ({
-    loc: `${SITE_URL}/${locale}${path}`,
+    loc: `${SITE_URL}${localeHref(locale, path || "/")}`,
     lastmod,
     changefreq: options.changefreq,
     priority: options.priority,
     alternates: {
-      ...Object.fromEntries(LOCALES.map((l) => [l, `${SITE_URL}/${l}${path}`])),
-      "x-default": `${SITE_URL}/en${path}`,
+      ...Object.fromEntries(LOCALES.map((l) => [l, `${SITE_URL}${localeHref(l, path || "/")}`])),
+      "x-default": `${SITE_URL}${localeHref("en", path || "/")}`,
     },
   }))
 }

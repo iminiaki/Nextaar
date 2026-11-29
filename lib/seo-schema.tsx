@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/i18n"
+import { localePrefix } from "@/lib/locale-path"
 
 export const SITE_URL = "https://lastaar.com"
 export const SITE_BRAND = "Lastaar"
@@ -53,7 +54,7 @@ export function buildWebSiteSchema(locale: Locale) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": ORG_IDS.website,
-    url: `${SITE_URL}/${locale}`,
+    url: `${SITE_URL}${localePrefix(locale)}`,
     name: SITE_BRAND,
     inLanguage: locale === "fa" ? "fa-IR" : locale === "ar" ? "ar-SA" : "en-US",
     publisher: { "@id": ORG_IDS.organization },

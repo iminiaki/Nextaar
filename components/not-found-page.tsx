@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button"
 import { useLocale } from "@/components/locale-provider"
 import { getNotFoundCopy, isRTL, type Locale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { localeHref } from "@/lib/locale-path"
 
 function format404(locale: Locale) {
   if (locale === "fa") return "۴۰۴"
@@ -30,10 +31,10 @@ function getQuickLinks(locale: Locale) {
   }[locale]
 
   return [
-    { label: labels.services, href: `/${locale}/services` },
-    { label: labels.portfolio, href: `/${locale}/portfolio` },
-    { label: labels.blog, href: `/${locale}/blog` },
-    { label: labels.contact, href: `/${locale}/contact` },
+    { label: labels.services, href: localeHref(locale, `/services`) },
+    { label: labels.portfolio, href: localeHref(locale, `/portfolio`) },
+    { label: labels.blog, href: localeHref(locale, `/blog`) },
+    { label: labels.contact, href: localeHref(locale, `/contact`) },
   ]
 }
 
@@ -249,7 +250,7 @@ export function NotFoundPage({ locale: localeProp }: { locale?: Locale }) {
           </p>
 
           <div data-nf-actions className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link href={`/${locale}`}>
+            <Link href={localeHref(locale)}>
               <Button size="lg" className="group rounded-full px-7">
                 <Home className="me-2 h-4 w-4" />
                 {copy.homeCta}
@@ -261,12 +262,12 @@ export function NotFoundPage({ locale: localeProp }: { locale?: Locale }) {
                 />
               </Button>
             </Link>
-            <Link href={`/${locale}/services`}>
+            <Link href={localeHref(locale, `/services`)}>
               <Button size="lg" variant="outline" className="px-7">
                 {copy.exploreCta}
               </Button>
             </Link>
-            <Link href={`/${locale}/contact`}>
+            <Link href={localeHref(locale, `/contact`)}>
               <Button size="lg" variant="ghost" className="rounded-full px-6">
                 <Mail className="me-2 h-4 w-4" />
                 {copy.contactCta}

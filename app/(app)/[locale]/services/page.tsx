@@ -28,6 +28,7 @@ import {
   ServicePortfolio,
   StatStrip,
 } from "@/components/services/service-sections"
+import { localePrefix } from "@/lib/locale-path"
 
 export const revalidate = 3600
 
@@ -61,7 +62,7 @@ export default async function ServicesPage({ params }: Params) {
   const rtl = isRTL(locale)
   const t = serviceUi[locale]
   const dict = await getDictionary(locale)
-  const base = `/${locale}`
+  const base = localePrefix(locale)
   const hub = servicesHub
   const path = `${base}/services`
   const faqs = hub.faqs.map((faq) => ({ question: localize(faq.q, locale), answer: localize(faq.a, locale) }))
