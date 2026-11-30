@@ -49,12 +49,8 @@ export function Hero({
       tl.fromTo("[data-hero-eyebrow]",
           { y: 24, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.7 })
-        .fromTo("[data-hero-title]",
-          { y: 36, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1 }, "-=0.4")
-        .fromTo("[data-hero-subtitle]",
-          { y: 20, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.7 }, "-=0.55")
+        // The H1 and subtitle are the LCP candidates: they paint straight from the server HTML
+        // and are never hidden by the intro animation.
         .fromTo("[data-hero-ctas] > *",
           { y: 16, opacity: 0 },
           { y: 0, opacity: 1, stagger: 0.12, duration: 0.6 }, "-=0.45")
@@ -170,17 +166,15 @@ export function Hero({
 
           {/* CTA buttons */}
           <div data-hero-ctas className="flex flex-col gap-3 sm:flex-row">
-            <Link href={`${baseHref}/contact`}>
-              <Button size="lg" className="group w-full gap-2 sm:w-auto">
+            <Button asChild size="lg" className="group h-12 w-full gap-2 sm:w-auto">
+              <Link href={`${baseHref}/contact`}>
                 {ctaPrimary}
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180" />
-              </Button>
-            </Link>
-            <Link href={`${baseHref}/services`}>
-              <Button size="lg" variant="outline" className="w-full sm:w-auto">
-                {ctaSecondary}
-              </Button>
-            </Link>
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="h-12 w-full sm:w-auto">
+              <Link href={`${baseHref}/services`}>{ctaSecondary}</Link>
+            </Button>
           </div>
 
           {/* Stats strip */}

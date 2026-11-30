@@ -9,7 +9,23 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://lastaar.com"
 // so all three uses are allowed. Change a value to "no" to opt out of that use.
 const CONTENT_SIGNAL = "search=yes, ai-input=yes, ai-train=yes"
 
-const AGENTS = ["*", "GPTBot", "Google-Extended", "anthropic-ai", "ClaudeBot", "PerplexityBot"]
+// Named groups document intent for each crawler; all of them get the same rules as "*".
+const AGENTS = [
+  "*",
+  "Googlebot",
+  "Bingbot",
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "GPTBot",
+  "Google-Extended",
+  "Claude-SearchBot",
+  "Claude-User",
+  "ClaudeBot",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Applebot-Extended",
+  "CCBot",
+]
 
 export function GET() {
   const groups = AGENTS.map((agent) =>
@@ -20,7 +36,6 @@ export function GET() {
     "",
     groups.join("\n\n"),
     "",
-    `Host: ${SITE_URL}`,
     `Sitemap: ${SITE_URL}/sitemap.xml`,
     "",
   ].join("\n")

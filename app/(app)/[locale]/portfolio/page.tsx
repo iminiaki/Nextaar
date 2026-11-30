@@ -4,7 +4,11 @@ import { getMediaSrc } from "@/lib/media"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { findPortfolio } from "@/lib/payload-queries"
 import { buildPageMetadata, getPageTopic } from "@/lib/metadata"
-import { localePrefix } from "@/lib/locale-path"
+import { localeHref, localePrefix } from "@/lib/locale-path"
+import { buildBreadcrumbSchema, buildItemListSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
+
+const HOME_LABEL = { en: "Home", fa: "خانه", ar: "الرئيسية" } as const
+
 
 export const revalidate = 3600
 
@@ -28,8 +32,30 @@ export default async function PortfolioPage({ params }: { params: { locale: Loca
 
   return (
     <div className="container mx-auto px-4 py-16 md:py-24">
+      <JsonLd
+        data={[
+          buildWebPageSchema({
+            locale: params.locale,
+            path: localeHref(params.locale, "/portfolio"),
+            title: getPageTopic("portfolio", params.locale),
+            description: c.subtitle,
+            type: "CollectionPage",
+            breadcrumb: true,
+            mainEntity: `https://lastaar.com${localeHref(params.locale, "/portfolio")}#works`,
+          }),
+          buildBreadcrumbSchema([
+            { name: HOME_LABEL[params.locale], path: localeHref(params.locale) },
+            { name: getPageTopic("portfolio", params.locale), path: localeHref(params.locale, "/portfolio") },
+          ]),
+          buildItemListSchema(
+            items.map((it: any) => ({ name: it.title, path: encodeURI(`${base}/portfolio/${it.slug}`) })),
+            { id: `${localeHref(params.locale, "/portfolio")}#works`, name: c.title, idSuffix: "#work" }
+          ),
+        ]}
+      />
       <RevealOnScroll>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{c.title}</h1>
+        <p className="mt-3 max-w-2xl text-muted-foreground">{c.subtitle}</p>
       </RevealOnScroll>
       <RevealOnScroll staggerChildren className="mt-10">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

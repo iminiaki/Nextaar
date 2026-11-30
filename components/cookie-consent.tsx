@@ -132,27 +132,27 @@ export function CookieConsent({ locale }: { locale: Locale }) {
       {isVisible ? (
         <section
           dir={rtl ? "rtl" : "ltr"}
-          className="fixed inset-x-4 bottom-4 z-50 mx-auto w-[min(760px,calc(100vw-2rem))] rounded-2xl border border-primary/20 bg-background/90 p-4 shadow-2xl backdrop-blur-xl sm:p-5"
+          className="fixed inset-x-3 bottom-3 z-50 mx-auto w-[min(760px,calc(100vw-1.5rem))] rounded-2xl border border-primary/20 bg-background/95 p-3 shadow-2xl backdrop-blur-xl sm:inset-x-4 sm:bottom-4 sm:p-5"
           aria-live="polite"
         >
           <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-blue-500/10" />
-          <div className="relative flex flex-col gap-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex flex-col gap-3 sm:gap-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div className="flex items-start gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
+                <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary sm:inline-flex">
                   <Cookie className="h-5 w-5" />
                 </span>
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-foreground">{text.title}</p>
-                  <p className="text-xs leading-5 text-muted-foreground">{text.description}</p>
+                  <p className="line-clamp-2 text-xs leading-5 text-muted-foreground sm:line-clamp-none">{text.description}</p>
                 </div>
               </div>
-              <div className="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-3 sm:gap-2">
+              <div className="grid w-full grid-cols-3 gap-2 sm:w-auto">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 w-full justify-center whitespace-nowrap sm:w-auto"
+                  className="h-11 w-full justify-center whitespace-nowrap px-2 text-xs sm:h-9 sm:w-auto sm:px-3 sm:text-sm"
                   onClick={() => setIsCustomizeOpen((prev) => !prev)}
                 >
                   {text.customize}
@@ -161,7 +161,7 @@ export function CookieConsent({ locale }: { locale: Locale }) {
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 w-full justify-center whitespace-nowrap sm:w-auto"
+                  className="h-11 w-full justify-center whitespace-nowrap px-2 text-xs sm:h-9 sm:w-auto sm:px-3 sm:text-sm"
                   onClick={() => saveChoice({ ...DEFAULT_COOKIE_PREFERENCES })}
                 >
                   {text.reject}
@@ -169,7 +169,7 @@ export function CookieConsent({ locale }: { locale: Locale }) {
                 <Button
                   type="button"
                   size="sm"
-                  className="h-8 w-full justify-center whitespace-nowrap sm:w-auto"
+                  className="h-11 w-full justify-center whitespace-nowrap px-2 text-xs sm:h-9 sm:w-auto sm:px-3 sm:text-sm"
                   onClick={() =>
                     saveChoice({
                       necessary: true,

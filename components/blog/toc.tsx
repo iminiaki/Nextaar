@@ -90,6 +90,8 @@ function measurePathMetrics(count: number): PathMetrics {
 export function BlogTOC({ containerId, locale }: { containerId: string; locale?: Locale }) {
   const rtl = locale ? isRTL(locale) : false
   const [headings, setHeadings] = useState<TocItem[]>([])
+  // Headings are read from the DOM after mount; until then render nothing rather than "No headings".
+  const [scanned, setScanned] = useState(false)
   const [activeId, setActiveId] = useState("")
   const [dotAtBottom, setDotAtBottom] = useState(true)
   const [finishBurst, setFinishBurst] = useState(false)
@@ -176,6 +178,7 @@ export function BlogTOC({ containerId, locale }: { containerId: string; locale?:
 
       if (cancelled) return
       setHeadings(next)
+      setScanned(true)
       if (next[0]) {
         setActiveId((prev) => (next.some((h) => h.id === prev) ? prev : next[0].id))
       }
@@ -239,6 +242,8 @@ export function BlogTOC({ containerId, locale }: { containerId: string; locale?:
       scrollingRef.current = false
     }, 700)
   }
+
+  if (!scanned) return null
 
   if (headings.length === 0) {
     return <p className="text-sm text-muted-foreground">{noHeadingsText}</p>

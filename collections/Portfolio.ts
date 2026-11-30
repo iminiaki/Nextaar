@@ -1,4 +1,5 @@
 import type { CollectionConfig, FieldHook } from "payload";
+import { indexNowAfterChange } from "../lib/indexnow";
 
 export const Portfolio: CollectionConfig = {
   slug: "portfolio",
@@ -12,6 +13,9 @@ export const Portfolio: CollectionConfig = {
   },
   versions: {
     drafts: { autosave: true },
+  },
+  hooks: {
+    afterChange: [indexNowAfterChange("portfolio", "/portfolio")],
   },
   admin: {
     useAsTitle: "title",

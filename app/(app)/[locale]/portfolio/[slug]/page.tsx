@@ -11,6 +11,13 @@ import { findPortfolioBySlug } from "@/lib/payload-queries"
 import { buildPageMetadata } from "@/lib/metadata"
 import { getMediaSrc } from "@/lib/media"
 import { localeHref } from "@/lib/locale-path"
+import { buildBreadcrumbSchema, buildCreativeWorkSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
+
+const CRUMBS = {
+  en: { home: "Home", portfolio: "Portfolio" },
+  fa: { home: "خانه", portfolio: "نمونه کارها" },
+  ar: { home: "الرئيسية", portfolio: "أعمالنا" },
+} as const
 
 export const revalidate = 3600
 
@@ -79,10 +86,12 @@ export async function generateMetadata({
     return { title: "Portfolio" }
   }
 
+  // Bare project names ("NVCo") make weak titles; say what the page is.
+  const topic = `${item.title} ${labels[locale].caseStudy}`
   return buildPageMetadata({
     locale,
-    title: item.title,
-    description: item.excerpt ?? item.title,
+    title: topic,
+    description: item.excerpt ?? topic,
     path: `/portfolio/${slug}`,
   })
 }
@@ -105,9 +114,41 @@ export default async function PortfolioDetail({
         .filter(Boolean)
     : []
   const eyebrow = categories[0] ?? t.caseStudy
+  const path = encodeURI(localeHref(locale, `/portfolio/${slug}`))
+  const mediaSrc = getMediaSrc(item.image)
+  const imageSrc = mediaSrc.includes("placeholder") ? undefined : mediaSrc
+  const crumbs = CRUMBS[locale]
 
   return (
     <main className="container mx-auto px-4 py-16 md:py-24" dir={rtl ? "rtl" : "ltr"}>
+      <JsonLd
+        data={[
+          buildWebPageSchema({
+            locale,
+            path,
+            title: `${item.title} ${t.caseStudy}`,
+            description: item.excerpt ?? item.title,
+            dateModified: item.updatedAt,
+            breadcrumb: true,
+            mainEntity: `https://lastaar.com${path}#work`,
+            image: imageSrc,
+          }),
+          buildBreadcrumbSchema([
+            { name: crumbs.home, path: localeHref(locale) },
+            { name: crumbs.portfolio, path: localeHref(locale, "/portfolio") },
+            { name: item.title, path },
+          ]),
+          buildCreativeWorkSchema({
+            locale,
+            path,
+            name: item.title,
+            description: item.excerpt,
+            image: imageSrc,
+            dateModified: item.updatedAt,
+            genre: categories as string[],
+          }),
+        ]}
+      />
       <RevealOnScroll>
         <section className="relative overflow-hidden rounded-3xl border bg-card/60 p-6 shadow-sm backdrop-blur md:p-10">
           <div

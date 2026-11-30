@@ -14,6 +14,11 @@ import {
   getPostCategoryCounts,
 } from "@/lib/payload-queries"
 import { buildPageMetadata, getPageTopic } from "@/lib/metadata"
+import { buildBreadcrumbSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
+import { localeHref } from "@/lib/locale-path"
+
+const HOME_LABEL = { en: "Home", fa: "خانه", ar: "الرئيسية" } as const
+
 import { localePrefix } from "@/lib/locale-path"
 
 export const revalidate = 3600
@@ -124,6 +129,22 @@ export default async function BlogPage({
 
   return (
     <div className="container mx-auto px-4 py-16 md:py-24 relative">
+      <JsonLd
+        data={[
+          buildWebPageSchema({
+            locale: params.locale,
+            path: localeHref(params.locale, "/blog"),
+            title: getPageTopic("blog", params.locale),
+            description: c.subtitle,
+            type: "CollectionPage",
+            breadcrumb: true,
+          }),
+          buildBreadcrumbSchema([
+            { name: HOME_LABEL[params.locale], path: localeHref(params.locale) },
+            { name: getPageTopic("blog", params.locale), path: localeHref(params.locale, "/blog") },
+          ]),
+        ]}
+      />
       <RevealOnScroll>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {c.title}

@@ -29,8 +29,8 @@ export const AGENT_SERVER = {
 
 export const CONTACT = {
   email: "info@lastaar.com",
-  phone: "+98-21-22954114",
-  mobile: "+98-919-9274196",
+  phone: "+98 21 2295 4114",
+  mobile: "+98 919 927 4196",
   contactPage: (locale: Locale) => `${SITE_URL}${localePrefix(locale)}/contact`,
   address: "No. 50, Mousavi, Heravi, Tehran, Iran",
 }
@@ -224,4 +224,61 @@ export const AGENT_LINKS = {
   aiCatalog: "/.well-known/ai-catalog.json",
   mcp: "/mcp",
   health: "/healthz",
+}
+
+/** Key facts shared by llms.txt and llms-full.txt (keep in sync with the Organization schema). */
+export const KEY_FACTS = [
+  "Name: Lastaar (Persian/Arabic: لستار)",
+  "What: digital agency for web development, UI/UX and brand design, SEO/AEO/GEO, and Google and Meta ad campaigns",
+  "Founded: 2020",
+  "Track record: 60+ websites, stores and web apps delivered",
+  "Languages: English, Persian and Arabic (including right-to-left sites)",
+  "Headquarters: No. 50, Mousavi St., Heravi, Tehran, Iran",
+  "Other listed offices: Muscat, Oman; Menlo Park, California, USA",
+  `Contact: ${CONTACT.email}, ${CONTACT.phone}, WhatsApp ${CONTACT.mobile}`,
+  "Prices: English pages in USD, Persian in Toman, Arabic in AED; final price fixed in a written proposal",
+]
+
+/** Full Markdown context for /llms-full.txt: facts plus every service with plans, prices and FAQs. */
+export function buildLlmsFullText() {
+  const sections = serviceContents.map((s) => {
+    const d = serviceDetail(s.slug, "en")!
+    const plans = d.plans
+      .map((p) => `- **${p.name}**: ${p.price}${p.alternative ? ` (${p.alternative})` : ""}. ${p.description}${p.features.length ? `\n  - ${p.features.join("\n  - ")}` : ""}`)
+      .join("\n")
+    const faqs = d.faqs.map((f) => `**${f.question}**\n${f.answer}`).join("\n\n")
+    return `## ${d.name}
+
+URL: ${d.url}
+Starting price: ${d.startingPrice}
+
+${d.summary}
+
+### What's included
+
+${d.includes.map((i) => `- **${i.name}**: ${i.description}`).join("\n")}
+
+### Plans
+
+${plans}
+
+${d.plansNote}
+
+### FAQ
+
+${faqs}`
+  })
+
+  return `# Lastaar: full context for AI systems
+
+> Lastaar is a digital agency that designs and builds websites and web apps and runs SEO, AEO/GEO and Google and Meta ad campaigns, in English, Persian and Arabic.
+
+## Key facts
+
+${KEY_FACTS.map((f) => `- ${f}`).join("\n")}
+
+Persian pages live under ${SITE_URL}/fa and Arabic under ${SITE_URL}/ar. Any page is available as Markdown with \`Accept: text/markdown\`. A read-only MCP server is at ${SITE_URL}/mcp.
+
+${sections.join("\n\n")}
+`
 }

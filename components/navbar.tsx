@@ -168,7 +168,7 @@ export function Navbar({
       <div className="container mx-auto flex items-center justify-between gap-4 px-4 py-3 ">
         <div className="flex items-center gap-3 w-12 md:w-16">
           <Link href={home} className="font-semibold">
-            <Image src="/Nextaar.png" alt="Lastaar" width={64} height={64} />
+            <Image src="/lastaar-logo.png" alt="Lastaar" width={64} height={64} />
           </Link>
         </div>
         <nav ref={navRef} className="hidden items-center gap-6 md:flex" dir={rtl ? "rtl" : "ltr"}>
@@ -290,7 +290,7 @@ export function Navbar({
             <SheetContent side={rtl ? "right" : "left" } className="p-0">
               <div className="p-4 border-b flex items-center justify-between">
                 <Link href={home} className="flex items-center gap-2">
-                  <Image src="/Nextaar.png" alt="Lastaar" width={40} height={40} />
+                  <Image src="/lastaar-logo.png" alt="Lastaar" width={40} height={40} />
                   <span className="font-semibold">{nav.nextaar}</span>
                 </Link>
                 <SheetClose className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary  top-4 ltr:right-4 rtl:left-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">

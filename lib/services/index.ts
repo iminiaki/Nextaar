@@ -327,7 +327,7 @@ export const servicesHub = {
       },
     },
     {
-      q: { en: "Do you work with clients outside Iran?", fa: "با مشتریان خارج از ایران هم کار می‌کنید؟", ar: "هل تعملون مع عملاء خارج إيران؟" },
+      q: { en: "Do you work with international clients?", fa: "با مشتریان خارج از ایران هم کار می‌کنید؟", ar: "هل تعملون مع عملاء في الخليج وخارجه؟" },
       a: {
         en: "Yes. We work remotely and quote in US dollars, UAE dirhams or Toman. Calls and documents can be in English, Persian or Arabic.",
         fa: "بله. به‌صورت ریموت کار می‌کنیم و قیمت را به دلار آمریکا، درهم امارات یا تومان اعلام می‌کنیم. جلسات و مستندات می‌توانند به فارسی، انگلیسی یا عربی باشند.",

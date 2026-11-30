@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n"
-import { getPayloadClient } from "@/lib/payload-queries"
+import { getPayloadClient, localizedDocPaths } from "@/lib/payload-queries"
 import { SITE_LAST_MODIFIED } from "@/lib/seo-schema"
 import { localeHref } from "@/lib/locale-path"
 
@@ -32,17 +32,6 @@ const staticPaths: {
   { path: "/terms", changefreq: "yearly", priority: 0.3 },
   { path: "/data-protection", changefreq: "yearly", priority: 0.3 },
 ]
-
-function asSlug(value: unknown): string | null {
-  if (typeof value === "string" && value.trim()) return value.trim()
-  if (value && typeof value === "object") {
-    for (const locale of LOCALES) {
-      const localized = (value as Record<string, unknown>)[locale]
-      if (typeof localized === "string" && localized.trim()) return localized.trim()
-    }
-  }
-  return null
-}
 
 function toIso(value?: string | Date | null) {
   if (!value) return SITE_LAST_MODIFIED
@@ -77,29 +66,51 @@ export function getPageSitemapUrls(): SitemapUrl[] {
   )
 }
 
+/** URLs for a localized document whose slug differs per language; only translated locales are listed. */
+function localizedDocUrls(paths: Partial<Record<Locale, string>>, lastmod?: string | Date | null): SitemapUrl[] {
+  const entries = LOCALES.filter((l) => paths[l]).map((l) => [l, `${SITE_URL}${encodeURI(localeHref(l, paths[l]!))}`] as const)
+  if (!entries.length) return []
+  const alternates: Record<string, string> = Object.fromEntries(entries)
+  alternates["x-default"] = alternates.en ?? entries[0][1]
+  const iso = toIso(lastmod)
+  return entries.map(([, loc]) => ({ loc, lastmod: iso, alternates }))
+}
+
+/** Blog posts: each post is its own page in one language, so it has no hreflang siblings. */
+async function postUrls(): Promise<SitemapUrl[]> {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: "posts" as any,
+    limit: 1000,
+    depth: 0,
+    draft: false as any,
+    where: { _status: { equals: "published" } } as any,
+  })
+  return (result.docs ?? [])
+    .filter((doc: any) => LOCALES.includes(doc.language) && typeof doc.slug === "string" && doc.slug.trim())
+    .map((doc: any) => ({
+      loc: `${SITE_URL}${encodeURI(localeHref(doc.language, `/blog/${doc.slug.trim()}`))}`,
+      lastmod: toIso(doc.updatedAt),
+    }))
+}
+
+async function localizedCollectionUrls(collection: "portfolio", base: string) {
+  const payload = await getPayloadClient()
+  const result = await payload.find({
+    collection: collection as any,
+    limit: 500,
+    page: 1,
+    depth: 0,
+    locale: "all" as any,
+    draft: false as any,
+    where: { _status: { equals: "published" } } as any,
+  })
+  return (result.docs ?? []).flatMap((doc: any) => localizedDocUrls(localizedDocPaths(doc, base), doc.updatedAt))
+}
+
 export async function getPostSitemapUrls(): Promise<SitemapUrl[]> {
   try {
-    const payload = await getPayloadClient()
-    const posts = await payload.find({
-      collection: "posts" as any,
-      limit: 500,
-      page: 1,
-      depth: 0,
-      locale: "en" as any,
-      fallbackLocale: false as any,
-      draft: false as any,
-      where: { _status: { equals: "published" } } as any,
-    })
-
-    return (posts.docs ?? []).flatMap((post: any) => {
-      const slug = asSlug(post.slug)
-      if (!slug) return []
-      return localeUrls(`/blog/${slug}`, {
-        lastmod: post.updatedAt,
-        changefreq: "weekly",
-        priority: 0.6,
-      })
-    })
+    return await postUrls()
   } catch (error) {
     console.error("[sitemap] posts unavailable:", error)
     return []
@@ -108,27 +119,7 @@ export async function getPostSitemapUrls(): Promise<SitemapUrl[]> {
 
 export async function getPortfolioSitemapUrls(): Promise<SitemapUrl[]> {
   try {
-    const payload = await getPayloadClient()
-    const portfolio = await payload.find({
-      collection: "portfolio" as any,
-      limit: 500,
-      page: 1,
-      depth: 0,
-      locale: "en" as any,
-      fallbackLocale: false as any,
-      draft: false as any,
-      where: { _status: { equals: "published" } } as any,
-    })
-
-    return (portfolio.docs ?? []).flatMap((item: any) => {
-      const slug = asSlug(item.slug)
-      if (!slug) return []
-      return localeUrls(`/portfolio/${slug}`, {
-        lastmod: item.updatedAt,
-        changefreq: "monthly",
-        priority: 0.6,
-      })
-    })
+    return await localizedCollectionUrls("portfolio", "/portfolio")
   } catch (error) {
     console.error("[sitemap] portfolio unavailable:", error)
     return []
@@ -189,10 +180,6 @@ export function renderUrlSet(urls: SitemapUrl[]) {
         `    <loc>${escapeXml(url.loc)}</loc>`,
         alternates,
         url.lastmod ? `    <lastmod>${escapeXml(url.lastmod)}</lastmod>` : "",
-        url.changefreq ? `    <changefreq>${url.changefreq}</changefreq>` : "",
-        typeof url.priority === "number"
-          ? `    <priority>${url.priority.toFixed(1)}</priority>`
-          : "",
         "  </url>",
       ]
         .filter(Boolean)
@@ -282,7 +269,7 @@ export function renderSitemapHtml(options: {
     <div class="card">
       <div class="header">
         <div class="brand">
-          <img src="/Nextaar.png" alt="Lastaar"/>
+          <img src="/lastaar-logo.png" alt="Lastaar"/>
           <div>
             <h1>${escapeXml(options.title)}</h1>
             <p>Generated for search engines and AI crawlers</p>

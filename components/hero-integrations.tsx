@@ -218,7 +218,7 @@ function IntegrationDiagram() {
       <div className="absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-background p-0.5 shadow-md sm:rounded-2xl sm:p-2 sm:shadow-xl">
         <div className="rounded-lg border p-1 sm:rounded-xl sm:p-2.5">
           <Image
-            src="/Nextaar.png"
+            src="/lastaar-logo.png"
             alt="Lastaar"
             width={36}
             height={36}

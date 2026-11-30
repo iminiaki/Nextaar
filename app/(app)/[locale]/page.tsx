@@ -77,9 +77,9 @@ export default async function Page({
       title: "Clean code behind every digital experience",
       subtitle: "From strategy to production, we build reliable web products with modern tools, thoughtful architecture, and performance in mind.",
       stats: [
-        { value: "95+", label: "Projects shipped" },
-        { value: "3x", label: "Faster delivery cycles" },
-        { value: "24/7", label: "Reliable support" },
+        { value: "60+", label: "Projects shipped" },
+        { value: "100%", label: "Fixed-price proposals" },
+        { value: "24/7", label: "Uptime monitoring" },
       ],
     },
     fa: {
@@ -87,9 +87,9 @@ export default async function Page({
       title: "کد تمیز پشت هر تجربه دیجیتال",
       subtitle: "از استراتژی تا اجرا، محصولاتی قابل اعتماد با ابزارهای مدرن، معماری دقیق و تمرکز بر عملکرد می‌سازیم.",
       stats: [
-        { value: "+۹۵", label: "پروژه اجرا شده" },
-        { value: "۳x", label: "چرخه تحویل سریع‌تر" },
-        { value: "۲۴/۷", label: "پشتیبانی مطمئن" },
+        { value: "+۶۰", label: "پروژه اجرا شده" },
+        { value: "۱۰۰٪", label: "پروپوزال با قیمت قطعی" },
+        { value: "۲۴/۷", label: "پایش آپتایم" },
       ],
     },
     ar: {
@@ -97,9 +97,9 @@ export default async function Page({
       title: "كود نظيف خلف كل تجربة رقمية",
       subtitle: "من الاستراتيجية إلى الإنتاج، نبني منتجات ويب موثوقة بأدوات حديثة ومعمارية مدروسة وتركيز على الأداء.",
       stats: [
-        { value: "+95", label: "مشروعا تم إطلاقه" },
-        { value: "3x", label: "دورات تسليم أسرع" },
-        { value: "24/7", label: "دعم موثوق" },
+        { value: "+60", label: "مشروعا تم إطلاقه" },
+        { value: "100%", label: "عروض بسعر ثابت" },
+        { value: "24/7", label: "مراقبة التشغيل" },
       ],
     },
   }[locale]

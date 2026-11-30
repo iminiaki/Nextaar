@@ -227,20 +227,6 @@ export const googleReviews = [
     },
   },
   {
-    name: { en: "Reza Mehrabian", fa: "رضا مهرابیان", ar: "رضا مهرابيان" },
-    meta: {
-      en: "Senior Sound Engineer",
-      fa: "مهندس صدای ارشد",
-      ar: "مهندس صوت أول",
-    },
-    timeKey: "yearAgo",
-    text: {
-      en: "How different and fascinating everything is. I really wish this was my website. Thank you so much.",
-      fa: "همه چیز چقدر متفاوت و جذاب است. واقعا آرزو داشتم این وب‌سایت برای من بود. بسیار ممنونم.",
-      ar: "كم أن كل شيء مختلف ومبهر. تمنيت حقا لو كان هذا موقعي. شكرا جزيلا.",
-    },
-  },
-  {
     name: { en: "Hamidreza Bahrami", fa: "حمیدرضا بهرامی", ar: "حميدرضا بهرامي" },
     meta: {
       en: "CEO, Arka Ceramic",

@@ -6,6 +6,10 @@ import { Mail, MapPinHouse, MessageCircle, Phone, MailCheck } from "lucide-react
 import Link from "next/link"
 import { buildPageMetadata, getPageTopic } from "@/lib/metadata"
 import { SOCIAL_LINKS } from "@/lib/social-links"
+import { buildBreadcrumbSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
+import { localeHref } from "@/lib/locale-path"
+
+const HOME_LABEL = { en: "Home", fa: "خانه", ar: "الرئيسية" } as const
 export const revalidate = 3600
 
 type Params = { params: Promise<{ locale: string }>; searchParams: Promise<{ service?: string }> }
@@ -108,8 +112,26 @@ export default async function ContactPage({ params, searchParams }: Params) {
     { icon: MessageCircle, label: t.whatsapp, value: office.mobile, href: SOCIAL_LINKS.whatsapp, external: true },
   ]
 
+  const path = localeHref(locale, "/contact")
+
   return (
     <div className="container mx-auto px-4 pb-16 pt-6 md:pb-24">
+      <JsonLd
+        data={[
+          buildWebPageSchema({
+            locale,
+            path,
+            title: getPageTopic("contact", locale),
+            description: t.intro,
+            type: "ContactPage",
+            breadcrumb: true,
+          }),
+          buildBreadcrumbSchema([
+            { name: HOME_LABEL[locale], path: localeHref(locale) },
+            { name: getPageTopic("contact", locale), path },
+          ]),
+        ]}
+      />
       <header className="max-w-2xl">
         <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">{t.h1}</h1>
         <p className="mt-4 text-base leading-8 text-muted-foreground">{t.intro}</p>
@@ -191,11 +213,11 @@ export default async function ContactPage({ params, searchParams }: Params) {
         <RevealOnScroll staggerChildren>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {(() => {
-              const orderPhones = ["+14792792424", "+97145842838", "021-22954114"]
+              const orderPhones = ["+14792792424", "+968 4584 2838", "+98 21 2295 4114"]
               const shorthandByPhone: Record<string, string> = {
                 "+14792792424": "SFO",
-                "+97145842838": "MCT",
-                "021-22954114": "THR",
+                "+968 4584 2838": "MCT",
+                "+98 21 2295 4114": "THR",
               }
               const ordered = [...dict.contact.locations].sort(
                 (a, b) => orderPhones.indexOf(a.phone) - orderPhones.indexOf(b.phone)
