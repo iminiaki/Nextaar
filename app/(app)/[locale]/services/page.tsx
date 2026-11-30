@@ -77,13 +77,17 @@ export default async function ServicesPage({ params }: Params) {
             path,
             title: localize(hub.seoTitle, locale),
             description: localize(hub.metaDescription, locale),
+            type: "CollectionPage",
+            breadcrumb: true,
+            mainEntity: `https://lastaar.com${path}#services`,
           }),
           buildBreadcrumbSchema([
             { name: dict.nav.home, path: base },
             { name: dict.nav.services, path },
           ]),
           buildItemListSchema(
-            serviceContents.map((s) => ({ name: navTitle(s.slug, locale), path: `${base}/services/${s.slug}` }))
+            serviceContents.map((s) => ({ name: navTitle(s.slug, locale), path: `${base}/services/${s.slug}` })),
+            { id: `${path}#services`, name: dict.nav.services, idSuffix: "#service" }
           ),
           buildFaqSchema(faqs),
         ]}
@@ -131,7 +135,7 @@ export default async function ServicesPage({ params }: Params) {
                     {service.heroImage ? (
                       <Image
                         src={service.heroImage}
-                        alt=""
+                        alt={service.heroAlt ? localize(service.heroAlt, locale) : ""}
                         fill
                         sizes="(max-width: 768px) 100vw, 600px"
                         className="object-cover object-[80%_center] transition-transform duration-500 hover:scale-[1.03]"

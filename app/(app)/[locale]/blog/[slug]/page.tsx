@@ -16,12 +16,30 @@ import { SubscribeWidget } from "@/components/blog/subscribe-widget"
 import { PreferredSource } from "@/components/blog/preferred-source"
 import { PostCard } from "@/components/blog/post-card"
 import { localeHref } from "@/lib/locale-path"
+import { buildBlogPostingSchema, buildBreadcrumbSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
 
 export const revalidate = 3600
 
 type PageProps = {
   params: Promise<{ locale: Locale; slug: string }>
   searchParams?: Promise<Record<string, string | string[] | undefined>>
+}
+
+/** The template renders the only <h1>; headings inside imported post bodies are demoted to <h2>. */
+function demoteBodyH1(node: any): any {
+  if (!node || typeof node !== "object") return node
+  if (Array.isArray(node)) return node.map(demoteBodyH1)
+  const next: any = { ...node }
+  if (next.type === "heading" && next.tag === "h1") next.tag = "h2"
+  if (Array.isArray(next.children)) next.children = next.children.map(demoteBodyH1)
+  if (next.root) next.root = demoteBodyH1(next.root)
+  return next
+}
+
+const BLOG_LABEL: Record<Locale, { home: string; blog: string }> = {
+  en: { home: "Home", blog: "Blog" },
+  fa: { home: "خانه", blog: "بلاگ" },
+  ar: { home: "الرئيسية", blog: "المدونة" },
 }
 
 function getCategoryName(category: any, locale: Locale) {
@@ -71,9 +89,11 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
 
   return buildPageMetadata({
     locale,
-    title: post.title,
-    description: post.excerpt,
+    title: post.seo?.metaTitle || post.title,
+    description: post.seo?.metaDescription || post.excerpt || post.title,
     path: `/blog/${slug}`,
+    // Each post exists in one language only, so it lists no other-language versions.
+    alternatePaths: { [locale]: `/blog/${slug}` },
     type: "article",
     publishedTime: post.publishedAt || post.createdAt,
     modifiedTime: post.updatedAt || post.publishedAt || post.createdAt,
@@ -152,9 +172,45 @@ export default async function PostDetail({ params, searchParams }: PageProps) {
 
   const showRelated = relatedPosts.length >= 4
   const imageUrl = post.image?.url || "/placeholder.svg"
+  // Percent-encoded so @id values match the canonical URL for Persian/Arabic slugs.
+  const postPath = encodeURI(localeHref(locale, `/blog/${slug}`))
+  const published = post.publishedAt || post.createdAt
+  const modified = post.updatedAt || published
+  const labels = BLOG_LABEL[locale] ?? BLOG_LABEL.en
+  const body = demoteBodyH1(post.body)
 
   return (
     <article className="container mx-auto px-4 py-16 md:py-24">
+      <JsonLd
+        data={[
+          buildWebPageSchema({
+            locale,
+            path: postPath,
+            title: post.title,
+            description: post.seo?.metaDescription || post.excerpt || post.title,
+            dateModified: modified,
+            breadcrumb: true,
+            mainEntity: `https://lastaar.com${postPath}#article`,
+            image: post.image?.url,
+          }),
+          buildBreadcrumbSchema([
+            { name: labels.home, path: localeHref(locale) },
+            { name: labels.blog, path: localeHref(locale, "/blog") },
+            { name: post.title, path: postPath },
+          ]),
+          buildBlogPostingSchema({
+            locale,
+            path: postPath,
+            headline: post.title,
+            description: post.seo?.metaDescription || post.excerpt,
+            image: post.image?.url,
+            datePublished: published,
+            dateModified: modified,
+            authorName: post.author?.name,
+            keywords: categories.map((c: any) => c.name),
+          }),
+        ]}
+      />
       <div className="grid gap-10 lg:grid-cols-4">
         <aside className="hidden lg:col-span-1 lg:block">
           <div className="sticky top-28 flex flex-col gap-6">
@@ -188,7 +244,13 @@ export default async function PostDetail({ params, searchParams }: PageProps) {
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <CalendarDays className="size-4" />
-                  {new Date(post.createdAt).toLocaleDateString()}
+                  <time dateTime={published}>
+                    {new Date(published).toLocaleDateString(locale === "fa" ? "fa-IR" : locale === "ar" ? "ar" : "en-US", {
+                      year: "numeric",
+                      month: "long",
+                      day: "numeric",
+                    })}
+                  </time>
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Clock3 className="size-4" />
@@ -245,7 +307,7 @@ export default async function PostDetail({ params, searchParams }: PageProps) {
 
           <RevealOnScroll className="post-prose prose mt-8 max-w-none dark:prose-invert prose-headings:scroll-mt-28">
             <div id="post-content">
-              <RichText data={post.body} />
+              <RichText data={body} />
             </div>
           </RevealOnScroll>
 

@@ -1,68 +1,53 @@
 "use client"
 
-import { PhoneInput as InternationalPhoneInput } from "react-international-phone"
-import type { PhoneInputProps as InternationalPhoneInputProps } from "react-international-phone"
-
+import { lazy, Suspense, useEffect, useState } from "react"
+import type { PhoneInputProps } from "./phone-input-impl"
 import { cn } from "@/lib/utils"
 
-import "react-international-phone/style.css"
+export type { PhoneInputProps }
 
-export type PhoneInputProps = Omit<
-  InternationalPhoneInputProps,
-  "className" | "inputClassName" | "countrySelectorStyleProps"
-> & {
-  className?: string
-}
+// The country picker renders ~220 flag images and ships its own stylesheet. Loading it after
+// hydration keeps both out of the server HTML and off the render-blocking CSS path.
+const PhoneInputImpl = lazy(() => import("./phone-input-impl"))
 
-/**
- * International phone field styled like shadcn `Input`, including light/dark
- * theme tokens and country dropdown.
- */
-function PhoneInput({ className, inputProps, ...props }: PhoneInputProps) {
-  const { className: inputClassFromProps, ...restInputProps } = inputProps ?? {}
-
+/** Plain field with the same box and name, used until the picker loads (and without JS). */
+function PhoneFallback({ className, inputProps, value, onChange }: PhoneInputProps) {
+  const { className: inputClassName, ...rest } = inputProps ?? {}
   return (
     <div
       dir="ltr"
-      data-lenis-prevent-wheel=""
-      data-lenis-prevent-touch=""
       className={cn(
-        "phone-input-shadcn relative w-full min-w-0 rounded-md border border-input bg-transparent text-left shadow-xs transition-[color,box-shadow]",
-        "dark:bg-input/30",
-        "focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50",
+        "relative flex w-full min-w-0 rounded-md border border-input bg-transparent shadow-xs dark:bg-input/30",
         className
       )}
     >
-      <InternationalPhoneInput
-        {...props}
-        inputProps={restInputProps}
+      <span aria-hidden className="flex h-9 shrink-0 items-center border-e border-input px-4 text-sm text-muted-foreground">
+        +
+      </span>
+      <input
+        type="tel"
+        inputMode="tel"
+        autoComplete="tel"
+        {...rest}
+        value={value ?? ""}
+        onChange={(event) => onChange?.(event.target.value, {} as never)}
         className={cn(
-          "w-full min-w-0 border-0 bg-transparent shadow-none",
-          "[&_.react-international-phone-input-container]:flex [&_.react-international-phone-input-container]:w-full [&_.react-international-phone-input-container]:min-w-0",
-          "[&_.react-international-phone-input-container]:divide-x [&_.react-international-phone-input-container]:divide-input",
-          "[&_.react-international-phone-country-selector]:shrink-0",
-          "[&_.react-international-phone-country-selector-dropdown]:z-[70]",
-          "[&_.react-international-phone-country-selector-dropdown]:max-h-[min(18rem,calc(100vh-8rem))]",
-          "[&_.react-international-phone-input]:min-w-0 [&_.react-international-phone-input]:flex-1 [&_.react-international-phone-input]:w-auto"
+          "h-9 min-h-9 w-full min-w-0 bg-transparent px-3 text-left text-base text-foreground outline-none placeholder:text-muted-foreground md:text-sm",
+          inputClassName
         )}
-        inputClassName={cn(
-          "placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground h-9 min-h-9 w-full min-w-0 rounded-none border-0 bg-transparent text-left text-base text-foreground shadow-none md:text-sm",
-          "focus-visible:ring-0 focus-visible:ring-offset-0",
-          inputClassFromProps
-        )}
-        countrySelectorStyleProps={{
-          buttonClassName:
-            "h-9 min-h-9 rounded-none px-4 border-0 bg-transparent hover:bg-accent/60",
-          dropdownArrowClassName: "border-t-muted-foreground",
-          dropdownStyleProps: {
-            listItemClassName: "rounded-sm text-sm hover:bg-accent hover:text-accent-foreground",
-            listItemSelectedClassName: "bg-accent text-accent-foreground",
-            listItemFocusedClassName: "bg-accent text-accent-foreground",
-            listItemDialCodeClassName: "text-muted-foreground text-xs",
-          },
-        }}
       />
     </div>
+  )
+}
+
+function PhoneInput(props: PhoneInputProps) {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+  if (!mounted) return <PhoneFallback {...props} />
+  return (
+    <Suspense fallback={<PhoneFallback {...props} />}>
+      <PhoneInputImpl {...props} />
+    </Suspense>
   )
 }
 

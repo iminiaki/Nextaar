@@ -4,6 +4,12 @@
 #
 # Caddy requests a Let's Encrypt cert as soon as a block loads, so only list a
 # hostname here once its A record already points at 194.5.175.170.
-lastaar.com, www.lastaar.com {
+lastaar.com {
 	reverse_proxy nextaar-app:3000
+}
+
+# One canonical host. The app's middleware also redirects www page requests,
+# this covers files (robots.txt, sitemaps, images) too.
+www.lastaar.com {
+	redir https://lastaar.com{uri} permanent
 }

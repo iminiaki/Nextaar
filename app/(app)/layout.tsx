@@ -4,6 +4,8 @@ import localFont from "next/font/local";
 import "../globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { GoogleTag } from "@/components/google-tag";
+import { headers } from "next/headers";
+import { LOCALE_HEADER } from "@/lib/agent/headers";
 
 // Arabic/Persian font (Peyda)
 const Peyda = localFont({
@@ -55,13 +57,17 @@ export const metadata: Metadata = {
   generator: "imanak",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Middleware tags every page request with its locale, so lang/dir are right in the
+  // server HTML (crawlers and AI fetchers that skip JavaScript read Persian/Arabic correctly).
+  const requested = (await headers()).get(LOCALE_HEADER);
+  const locale = requested === "fa" || requested === "ar" ? requested : "en";
   return (
     <html
-      lang="en"
-      dir="ltr"
+      lang={locale}
+      dir={locale === "en" ? "ltr" : "rtl"}
       className={`${GeistSans.variable} ${Peyda.variable}`}
       suppressHydrationWarning
     >

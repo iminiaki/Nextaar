@@ -253,7 +253,10 @@ export function AboutPageContent({ locale, content: c }: AboutPageContentProps) 
                 name={m.name}
                 role={m.role}
                 photo={m.photo}
-                socials={m.socials}
+                // Placeholder "#" links are dead ends for users and crawlers; show only real profiles.
+                socials={Object.fromEntries(
+                  Object.entries(m.socials ?? {}).filter(([, href]) => typeof href === "string" && href !== "#" && href.trim() !== "")
+                )}
               />
             </div>
           ))}

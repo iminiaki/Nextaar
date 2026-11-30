@@ -8,6 +8,12 @@ export function isLocale(input: string): input is Locale {
 }
 
 export const rtlLocales = new Set<Locale>(["fa", "ar"])
+
+/** Lastaar was founded in 2020; the "years of experience" stat counts up from it. */
+const FOUNDED = 2020
+const YEARS_IN_BUSINESS = new Date().getFullYear() - FOUNDED
+const toPersianDigits = (n: number) => String(n).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)])
+
 export function isRTL(locale: Locale) {
   return rtlLocales.has(locale)
 }
@@ -195,9 +201,9 @@ const dictionaries: Record<Locale, Dict> = {
       ctaPrimary: "Book a Free Consultation",
       ctaSecondary: "Explore Our Services",
       stats: [
-        { value: "50+", label: "Successful Launches" },
-        { value: "8+",  label: "Years Experience" },
-        { value: "98%", label: "Client Satisfaction" },
+        { value: "60+", label: "Successful Launches" },
+        { value: `${YEARS_IN_BUSINESS}+`, label: "Years Experience" },
+        { value: "5.0", label: "Google rating" },
       ],
       scroll: "Discover",
     },
@@ -256,14 +262,14 @@ const dictionaries: Record<Locale, Dict> = {
       },
       aboutTeaser: {
         title: "Meet Lastaar",
-        body: "We are a design and engineering studio helping brands launch faster, communicate better, and convert more. Every project is crafted to balance aesthetics, speed, and business impact.",
+        body: "We are a digital agency helping brands launch faster, communicate better, and convert more. Every project is crafted to balance aesthetics, speed, and business impact.",
         button: "Learn About Us",
       },
       process: {
         eyebrow: "From idea to launch",
         title: "A clear process before a single line of code",
         subtitle:
-          "The homepage already explains what we build and why teams choose us. This is the missing part: how your project moves safely from first conversation to measurable launch.",
+          "From first call to launch in four steps, with scope, timeline and a fixed price agreed before any code is written.",
         steps: [
           {
             title: "1. Discover the real goal",
@@ -290,12 +296,12 @@ const dictionaries: Record<Locale, Dict> = {
     },
     pages: {
       portfolio: {
-        title: "portfolio",
-        subtitle: "Check what we created",
+        title: "Our Work",
+        subtitle: "Websites, online stores and web apps Lastaar has designed and built for clients in Iran, Oman and the UAE.",
       },
       about: {
         title: "About Lastaar",
-        subtitle: "Design‑driven engineering for modern brands.",
+        subtitle: "Lastaar is a digital agency in Tehran that designs, builds and grows websites, web apps and ad campaigns in English, Persian and Arabic.",
         body: "We focus on speed, accessibility, and delightful experiences.",
         mission: {
           title: "Mission",
@@ -354,7 +360,7 @@ const dictionaries: Record<Locale, Dict> = {
       },
       blog: {
         title: "Blog",
-        subtitle: "Insights from our craft.",
+        subtitle: "Practical guides on web development, Next.js, UI/UX design, SEO and AI search from the Lastaar team.",
         readMore: "Read more",
         categories: "Categories",
         allPosts: "All posts",
@@ -597,12 +603,12 @@ const dictionaries: Record<Locale, Dict> = {
       error: "Your message couldn't be sent. Please try again, or email info@lastaar.com.",
       locationsTitle: "Our locations",
       locations: [
-        { city: "Tehran, Iran", address: "No. 50, Mousavi, Heravi, Tehran", phone: "021-22954114" },
+        { city: "Tehran, Iran", address: "No. 50, Mousavi, Heravi, Tehran", phone: "+98 21 2295 4114" },
         { city: "Menlo Park, USA", address: "1374 Willow Rd, Menlo Park, CA 94025, USA", phone: "+14792792424" },
         {
           city: "Muscat, Oman",
-          address: "Office No. 20, Bin Hayl-1, Musqat 133, Oman",
-          phone: "+97145842838",
+          address: "2nd Floor, Office No. 20, Bin Hayl-1, Musqat 133, Oman",
+          phone: "+968 4584 2838",
         },
       ],
     },
@@ -642,8 +648,8 @@ const dictionaries: Record<Locale, Dict> = {
         title: "Lastaar HQ",
         address: ["No. 50, Mousavi, Heravi, Tehran"],
         email: "info@lastaar.com",
-        phone: "021-22954114",
-        mobile: "0919-9274196",
+        phone: "+98 21 2295 4114",
+        mobile: "+98 919 927 4196",
       },
       quickLinks: {
         title: "Quick links",
@@ -696,9 +702,9 @@ const dictionaries: Record<Locale, Dict> = {
       ctaPrimary: "رزرو مشاوره رایگان",
       ctaSecondary: "مشاهده خدمات ما",
       stats: [
-        { value: "۵۰+", label: "راه‌اندازی موفق" },
-        { value: "۸+",  label: "سال تجربه" },
-        { value: "۹۸٪", label: "رضایت مشتری" },
+        { value: "۶۰+", label: "راه‌اندازی موفق" },
+        { value: `${toPersianDigits(YEARS_IN_BUSINESS)}+`, label: "سال تجربه" },
+        { value: "۵٫۰", label: "امتیاز در گوگل" },
       ],
       scroll: "کشف کنید",
     },
@@ -764,7 +770,7 @@ const dictionaries: Record<Locale, Dict> = {
         eyebrow: "از ایده تا لانچ",
         title: "یک مسیر شفاف، قبل از حتی یک خط کد",
         subtitle:
-          "صفحه اصلی حالا می‌گوید چه می‌سازیم و چرا برندها ما را انتخاب می‌کنند. بخش مهم بعدی این است: پروژه شما چطور امن و قابل اندازه‌گیری از گفت‌وگوی اول به لانچ می‌رسد.",
+          "از اولین تماس تا لانچ در چهار قدم؛ محدوده کار، زمان‌بندی و قیمت قطعی پیش از نوشتن حتی یک خط کد مشخص می‌شود.",
         steps: [
           {
             title: "1. کشف هدف واقعی",
@@ -790,10 +796,10 @@ const dictionaries: Record<Locale, Dict> = {
       partners: { title: "تکنولوژی‌هایی که با آن‌ها می‌سازیم" },
     },
     pages: {
-      portfolio: { title: "نمونه کارها", subtitle: "گزیده‌ای از پروژه‌ها"},
+      portfolio: { title: "نمونه کارها", subtitle: "وب‌سایت‌ها، فروشگاه‌های اینترنتی و وب‌اپ‌هایی که لستار برای مشتریانی در ایران، عمان و امارات طراحی و اجرا کرده است."},
       about: {
         title: "درباره لستار",
-        subtitle: "مهندسی مبتنی بر طراحی برای برندهای مدرن.",
+        subtitle: "لستار یک آژانس دیجیتال در تهران است که وب‌سایت، وب‌اپ و کمپین تبلیغاتی را به فارسی، انگلیسی و عربی طراحی، اجرا و رشد می‌دهد.",
         body: "تمرکز ما سرعت، دسترس‌پذیری و تجربه‌های دلنشین است.",
         mission: {
           title: "ماموریت",
@@ -852,7 +858,7 @@ const dictionaries: Record<Locale, Dict> = {
       },
       blog: {
         title: "بلاگ",
-        subtitle: "اندیشه‌هایی از کار روزمره ما.",
+        subtitle: "راهنماهای کاربردی درباره توسعه وب، طراحی UI/UX، سئو و جست‌وجوی هوش مصنوعی از تیم لستار.",
         readMore: "ادامه مطلب",
         categories: "دسته بندی ها",
         allPosts: "همه پست ها",
@@ -1095,12 +1101,12 @@ const dictionaries: Record<Locale, Dict> = {
       error: "ارسال پیام انجام نشد. لطفا دوباره تلاش کنید یا به info@lastaar.com ایمیل بزنید.",
       locationsTitle: "دفاتر ما",
       locations: [
-        { city: "تهران، ایران", address: "تهران، هروی، موسوی، پ 50", phone: "021-22954114" },
+        { city: "تهران، ایران", address: "تهران، هروی، موسوی، پ 50", phone: "+98 21 2295 4114" },
         { city: "منلو پارک، آمریکا", address: "1374 Willow Rd, Menlo Park, CA 94025, USA", phone: "+14792792424" },
         {
           city: "مسقط، عمان",
           address: "2nd Floor, Office No. 20, Bin Hayl-1, Musqat 133, Oman",
-          phone: "+97145842838",
+          phone: "+968 4584 2838",
         },
       ],
     },
@@ -1140,8 +1146,8 @@ const dictionaries: Record<Locale, Dict> = {
         title: "دفتر مرکزی لستار",
         address: ["تهران، هروی، موسوی، پ 50"],
         email: "info@lastaar.com",
-        phone: "021-22954114",
-        mobile: "0919-9274196",
+        phone: "+98 21 2295 4114",
+        mobile: "+98 919 927 4196",
       },
       quickLinks: {
         title: "دسترسی سریع",
@@ -1194,9 +1200,9 @@ const dictionaries: Record<Locale, Dict> = {
       ctaPrimary: "احجز استشارة مجانية",
       ctaSecondary: "استعرض خدماتنا",
       stats: [
-        { value: "٥٠+", label: "إطلاق ناجح" },
-        { value: "٨+",  label: "سنوات خبرة" },
-        { value: "٩٨٪", label: "رضا العملاء" },
+        { value: "60+", label: "إطلاق ناجح" },
+        { value: `${YEARS_IN_BUSINESS}+`, label: "سنوات خبرة" },
+        { value: "5.0", label: "تقييم جوجل" },
       ],
       scroll: "اكتشف",
     },
@@ -1253,7 +1259,7 @@ const dictionaries: Record<Locale, Dict> = {
         eyebrow: "من الفكرة إلى الإطلاق",
         title: "مسار واضح قبل كتابة أي سطر كود",
         subtitle:
-          "الصفحة الرئيسية تشرح ما نبنيه ولماذا تختارنا الفرق. الجزء الأهم التالي هو كيف ينتقل مشروعك بأمان من أول محادثة إلى إطلاق قابل للقياس.",
+          "من أول مكالمة إلى الإطلاق في أربع خطوات، مع الاتفاق على النطاق والجدول الزمني والسعر الثابت قبل كتابة أي سطر كود.",
         steps: [
           {
             title: "1. اكتشاف الهدف الحقيقي",
@@ -1279,10 +1285,10 @@ const dictionaries: Record<Locale, Dict> = {
       partners: { title: "التقنيات التي نبني بها" },
     },
     pages: {
-      portfolio: { title: "نمونه کارها", subtitle: "گزیده‌ای از پروژه‌ها."},
+      portfolio: { title: "أعمالنا", subtitle: "مواقع ومتاجر إلكترونية وتطبيقات ويب صممتها لستار وبنتها لعملاء في إيران وعُمان والإمارات."},
       about: {
         title: "من نحن",
-        subtitle: "هندسة مدفوعة بالتصميم للعلامات الحديثة.",
+        subtitle: "لستار وكالة رقمية في طهران تصمم وتبني وتنمّي المواقع وتطبيقات الويب والحملات الإعلانية بالعربية والفارسية والإنجليزية.",
         body: "نركز على السرعة وإمكانية الوصول وتجارب ممتعة.",
         mission: {
           title: "المهمة",
@@ -1338,7 +1344,7 @@ const dictionaries: Record<Locale, Dict> = {
       services: { title: "الخدمات", subtitle: "الاستراتيجية والتصميم والتطوير تحت سقف واحد." },
       blog: {
         title: "المدونة",
-        subtitle: "أفكار من حرفتنا.",
+        subtitle: "أدلة عملية حول تطوير الويب وتصميم UI/UX وتحسين محركات البحث والبحث بالذكاء الاصطناعي من فريق لستار.",
         readMore: "اقرأ المزيد",
         categories: "التصنيفات",
         allPosts: "كل المقالات",
@@ -1581,12 +1587,12 @@ const dictionaries: Record<Locale, Dict> = {
       error: "تعذّر إرسال رسالتك. حاول مرة أخرى أو راسلنا على info@lastaar.com.",
       locationsTitle: "مواقعنا",
       locations: [
-        { city: "طهران، إيران", address: "طهران، هروي، موسوي، رقم 50", phone: "021-22954114" },
+        { city: "طهران، إيران", address: "طهران، هروي، موسوي، رقم 50", phone: "+98 21 2295 4114" },
         { city: "مينلو بارك، الولايات المتحدة", address: "1374 Willow Rd, Menlo Park, CA 94025, USA", phone: "+14792792424" },
         {
           city: "مسقط، عُمان",
           address: "2nd Floor, Office No. 20, Bin Hayl-1, Musqat 133, Oman",
-          phone: "+97145842838",
+          phone: "+968 4584 2838",
         },
       ],
     },
@@ -1626,8 +1632,8 @@ const dictionaries: Record<Locale, Dict> = {
         title: "المكتب الرئيسي لستار",
         address: ["طهران، هروي، موسوي، رقم 50"],
         email: "info@lastaar.com",
-        phone: "021-22954114",
-        mobile: "0919-9274196",
+        phone: "+98 21 2295 4114",
+        mobile: "+98 919 927 4196",
       },
       quickLinks: {
         title: "روابط سريعة",

@@ -3,6 +3,9 @@ import type { Locale } from "@/lib/i18n"
 import { SITE_LAST_MODIFIED, SITE_URL } from "@/lib/seo-schema"
 import { localeHref, stripLocale } from "@/lib/locale-path"
 
+/** 1200x630 share card; the square logo lives at /lastaar-logo.png. */
+export const DEFAULT_OG_IMAGE = "/og-default.png"
+
 /** Sync copy for early <head> metadata (avoids streaming description after body). */
 const SITE_SEO: Record<
   Locale,
@@ -99,15 +102,22 @@ const PAGE_TOPICS: Record<string, Record<Locale, string>> = {
   },
 }
 
-function clipTitle(text: string, max: number) {
+/** Cut at a word boundary without an ellipsis (a "…" in a SERP title reads as broken). */
+function clipWords(text: string, max: number) {
   if (text.length <= max) return text
-  const sliced = text.slice(0, Math.max(0, max - 1))
+  const sliced = text.slice(0, max + 1)
   const lastSpace = sliced.lastIndexOf(" ")
-  const base = lastSpace > max * 0.6 ? sliced.slice(0, lastSpace) : sliced
-  return `${base.trimEnd()}…`
+  let out = (lastSpace > max * 0.5 ? sliced.slice(0, lastSpace) : text.slice(0, max)).replace(/[\s,;:–—-]+$/, "")
+  // Don't end on a dangling connector ("…getting to know the").
+  const dangling = /\s+(the|a|an|to|of|and|or|for|with|in|on|at|by|from|its|your|our|و|از|به|با|در|که|في|من|على|إلى|و)$/i
+  while (dangling.test(out)) out = out.replace(dangling, "")
+  return out
 }
 
-/** `Topic | Brand`, unique, with the keyword first and the brand once at the end. */
+/**
+ * `Topic | Brand`, keyword first, brand once at the end. When the topic is too long for
+ * the brand to fit, the brand is dropped rather than cutting the topic mid-phrase.
+ */
 export function formatSeoTitle(label: string, locale: Locale) {
   const site = SITE_SEO[locale] ?? SITE_SEO.en
   const suffix = ` | ${site.brand}`
@@ -115,9 +125,31 @@ export function formatSeoTitle(label: string, locale: Locale) {
     .replace(/\s+/g, " ")
     .trim()
     .replace(/\s*\|\s*(Lastaar|لستار)\s*$/i, "")
+    .replace(/(\.{3}|…)$/, "")
     .trim()
-  const max = locale === "en" ? 60 : 50
-  return `${clipTitle(name, max - suffix.length)}${suffix}`
+  const max = locale === "en" ? 60 : 55
+  if (name.length + suffix.length <= max) return `${name}${suffix}`
+  return clipWords(name, max)
+}
+
+/**
+ * Meta description: no trailing "…" from auto-excerpts, no repeated title at the start,
+ * cut at a sentence or word boundary around 155 characters.
+ */
+export function cleanDescription(text: string, title?: string, max = 158) {
+  let out = text.replace(/\s+/g, " ").trim().replace(/\s*(\.{2,}|…)$/, "")
+  if (title) {
+    const bareTitle = title.replace(/\s*\|.*$/, "").trim()
+    if (bareTitle.length > 12 && out.toLowerCase().startsWith(bareTitle.toLowerCase())) {
+      const rest = out.slice(bareTitle.length).replace(/^[\s.:;،؛!?-]+/, "")
+      if (rest.length > 50) out = rest
+    }
+  }
+  if (out.length <= max) return out
+  const cut = out.slice(0, max)
+  const sentenceEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("。"), cut.lastIndexOf("؟ "), cut.lastIndexOf("! "))
+  if (sentenceEnd > max * 0.55) return cut.slice(0, sentenceEnd + 1)
+  return `${clipWords(out, max - 1)}.`
 }
 
 export function getPageTopic(page: keyof typeof PAGE_TOPICS, locale: Locale) {
@@ -139,6 +171,8 @@ type PageMetadataInput = {
   path?: string
   image?: string
   type?: "website" | "article"
+  /** Per-locale paths when slugs differ between languages (blog posts). Missing locales are omitted. */
+  alternatePaths?: Partial<Record<Locale, string>>
   publishedTime?: string
   modifiedTime?: string
   authors?: string[]
@@ -163,7 +197,20 @@ export function localizedPath(locale: Locale, path = "") {
   return localeHref(locale, bare)
 }
 
-function languageAlternates(path: string) {
+function languageAlternates(path: string, overrides?: Partial<Record<Locale, string>>) {
+  if (overrides) {
+    const languages: Record<string, string> = {}
+    for (const loc of ["en", "fa", "ar"] as const) {
+      const p = overrides[loc]
+      if (p) languages[loc] = absoluteUrl(localizedPath(loc, p))
+    }
+    // x-default only makes sense when there is more than one language version.
+    if (Object.keys(languages).length > 1) {
+      const fallback = languages.en ?? Object.values(languages)[0]
+      languages["x-default"] = fallback
+    }
+    return languages
+  }
   const bare = stripLocale(path)
   return {
     en: absoluteUrl(localeHref("en", bare)),
@@ -177,7 +224,7 @@ function languageAlternates(path: string) {
 export function getSiteMetadata(locale: Locale = "en"): Metadata {
   const site = SITE_SEO[locale] ?? SITE_SEO.en
   const title = HOME_TITLES[locale] ?? HOME_TITLES.en
-  const imageUrl = absoluteUrl("/Nextaar.png")
+  const imageUrl = absoluteUrl(DEFAULT_OG_IMAGE)
   const homePath = localeHref(locale)
   const homeUrl = absoluteUrl(homePath)
 
@@ -245,29 +292,31 @@ export function buildPageMetadata({
   modifiedTime,
   authors,
   tags,
+  alternatePaths,
 }: PageMetadataInput): Metadata {
   const site = getSiteMetadata(locale)
   const seo = SITE_SEO[locale] ?? SITE_SEO.en
   const titleText = formatSeoTitle(title, locale)
   const localized = localizedPath(locale, path)
   const url = absoluteUrl(localized)
-  const imageUrl = absoluteUrl(image || "/Nextaar.png")
+  const imageUrl = absoluteUrl(image || DEFAULT_OG_IMAGE)
   const freshness = modifiedTime || publishedTime || SITE_LAST_MODIFIED
 
   return {
     ...site,
     title: { absolute: titleText },
-    description,
+    description: cleanDescription(description, titleText),
+    ...(authors?.length ? { authors: authors.map((name) => ({ name })) } : null),
     alternates: {
       canonical: url,
-      languages: languageAlternates(localized),
+      languages: languageAlternates(localized, alternatePaths),
     },
     openGraph: {
       ...site.openGraph,
       type,
       url,
       title: titleText,
-      description,
+      description: cleanDescription(description, titleText),
       images: [
         {
           url: imageUrl,
@@ -288,7 +337,7 @@ export function buildPageMetadata({
     twitter: {
       ...site.twitter,
       title: titleText,
-      description,
+      description: cleanDescription(description, titleText),
       images: [imageUrl],
     },
     other: {

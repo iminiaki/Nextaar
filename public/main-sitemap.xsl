@@ -124,7 +124,7 @@
           <div class="card">
             <div class="header">
               <div class="brand">
-                <img src="/Nextaar.png" alt="Lastaar"/>
+                <img src="/lastaar-logo.png" alt="Lastaar"/>
                 <div>
                   <h1>XML Sitemap</h1>
                   <p>Generated for search engines and AI crawlers</p>

@@ -74,7 +74,15 @@ function serviceSchemas(service: ServiceContent, locale: Locale) {
   const navTitle = services.find((s) => s.slug === service.slug)?.title[locale] ?? name
 
   return [
-    buildWebPageSchema({ locale, path, title: localize(service.seoTitle, locale), description }),
+    buildWebPageSchema({
+      locale,
+      path,
+      title: localize(service.seoTitle, locale),
+      description,
+      breadcrumb: true,
+      mainEntity: `https://lastaar.com${path}#service`,
+      image: service.heroImage,
+    }),
     buildBreadcrumbSchema([
       { name: crumbs.home, path: localeHref(locale) },
       { name: crumbs.services, path: localeHref(locale, `/services`) },

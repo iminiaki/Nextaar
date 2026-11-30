@@ -27,6 +27,12 @@ type FindPostsOptions = {
   sort?: string
 }
 
+/** Posts and categories belong to one language each (`language`), not localized fields. */
+function inLanguage(locale: Locale, where?: Record<string, unknown>) {
+  const language = { language: { equals: locale } }
+  return where ? { and: [language, where] } : language
+}
+
 async function findPostsUncached({
   locale,
   limit = 10,
@@ -43,7 +49,7 @@ async function findPostsUncached({
     limit,
     page,
     sort: sort as any,
-    where: where as any,
+    where: inLanguage(locale, where) as any,
     locale: locale as any,
     fallbackLocale: false as any,
     draft: isEnabled as any,
@@ -118,6 +124,7 @@ async function findCategoriesUncached(locale: Locale) {
 
   return payload.find({
     collection: "categories" as any,
+    where: inLanguage(locale) as any,
     limit: 100,
     locale: locale as any,
     fallbackLocale: false as any,
@@ -154,7 +161,7 @@ async function findPostBySlugUncached(locale: Locale, slug: string) {
 
   const result = await payload.find({
     collection: "posts" as any,
-    where: { slug: { equals: normalizedSlug } },
+    where: inLanguage(locale, { slug: { equals: normalizedSlug } }) as any,
     limit: 1,
     locale: locale as any,
     fallbackLocale: false as any,
@@ -278,3 +285,20 @@ export const findPortfolioBySlug = cache(async (locale: Locale, slug: string) =>
     { revalidate: REVALIDATE_SECONDS, tags: [`portfolio-${locale}`, `portfolio-item-${slug}`] }
   )()
 })
+
+/**
+ * Per-locale paths of a localized document (portfolio items use different slugs per language).
+ * `doc` must be fetched with `locale: "all"`; a locale counts only when it has its own
+ * title and slug, so untranslated languages are left out of hreflang and the sitemap.
+ */
+export function localizedDocPaths(doc: any, base: string): Partial<Record<Locale, string>> {
+  const paths: Partial<Record<Locale, string>> = {}
+  for (const loc of ["en", "fa", "ar"] as const) {
+    const slug = typeof doc?.slug === "string" ? doc.slug : doc?.slug?.[loc]
+    const title = typeof doc?.title === "string" ? doc.title : doc?.title?.[loc]
+    if (typeof slug === "string" && slug.trim() && typeof title === "string" && title.trim()) {
+      paths[loc] = `${base}/${slug.trim()}`
+    }
+  }
+  return paths
+}

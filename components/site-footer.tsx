@@ -81,7 +81,7 @@ export function SiteFooter({
         {/* <div className="mb-10 flex items-center justify-between">
           <div className="relative flex items-center gap-3">
             
-            <span className="sr-only">Nextaar</span>
+            <span className="sr-only">Lastaar</span>
           </div>
         </div> */}
         <div className="grid gap-10 md:grid-cols-12 items-center">
@@ -157,13 +157,13 @@ export function SiteFooter({
                 </li>
                 <li className="flex items-center gap-2">
                   <Phone width={16} />
-                  <a className="hover:text-foreground" href={`tel:${office.phone.replace(/[^0-9]/g, "")}`}>
+                  <a className="hover:text-foreground" dir="ltr" href={`tel:${office.phone.replace(/[^+0-9]/g, "")}`}>
                     {office.phone}
                   </a>
                 </li>
                 <li className="flex items-center gap-2">
                   <Smartphone width={16} />
-                  <a className="hover:text-foreground" href={`tel:${office.mobile.replace(/[^0-9]/g, "")}`}>
+                  <a className="hover:text-foreground" dir="ltr" href={`tel:${office.mobile.replace(/[^+0-9]/g, "")}`}>
                     {office.mobile}
                   </a>
                 </li>

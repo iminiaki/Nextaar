@@ -14,3 +14,6 @@ export const AGENT_LINK_HEADER = [
   '</llms.txt>; rel="describedby"; type="text/plain"',
   '</.well-known/mcp/server-card.json>; rel="describedby"; type="application/json"',
 ].join(", ")
+
+/** Locale of the requested page, set by middleware and read by the root layout for <html lang dir>. */
+export const LOCALE_HEADER = "x-page-locale"

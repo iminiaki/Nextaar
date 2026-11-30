@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { languageField } from "./language-field";
 
 export const Categories: CollectionConfig = {
   slug: "categories",
@@ -8,29 +9,30 @@ export const Categories: CollectionConfig = {
   },
   admin: {
     useAsTitle: "name",
+    defaultColumns: ["name", "language", "slug"],
     group: "Blog",
   },
+  // The same slug can exist once per language.
+  indexes: [{ fields: ["language", "slug"], unique: true }],
   access: {
     read: () => true, // public can read categories
   },
   fields: [
+    languageField,
     {
       name: "name",
       type: "text",
       required: true,
-      localized: true, // if you want category names translatable
     },
     {
       name: "slug",
       type: "text",
       required: true,
-      unique: true,
+      index: true,
     },
     {
       name: "description",
       type: "text",
-    //   required: true,
-      localized: true,
     },
     {
       name: "image",

@@ -13,7 +13,7 @@ export const aiCatalog = {
     displayName: "Lastaar",
     identifier: "lastaar.com",
     documentationUrl: `${SITE_URL}/llms.txt`,
-    logoUrl: `${SITE_URL}/Nextaar.png`,
+    logoUrl: `${SITE_URL}/lastaar-logo.png`,
   },
   entries: [
     {

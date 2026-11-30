@@ -47,9 +47,9 @@ export default async function LocaleLayout({
 }) {
   const { locale: urlLocale } = await params
   if (!isLocale(urlLocale)) {
-    // File-like paths such as /.well-known/* are not locales. Redirecting
-    // them to /en makes crawlers treat the homepage HTML as the resource.
-    if (urlLocale.startsWith(".")) notFound()
+    // File-like paths (/.well-known/*, /llms-full.txt, /foo.xml) are not locales. Redirecting
+    // them home makes crawlers treat the homepage HTML as the resource, so they 404.
+    if (urlLocale.includes(".")) notFound()
     redirect("/")
   }
   const locale: Locale = urlLocale

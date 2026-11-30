@@ -1,37 +1,44 @@
 # Lastaar
 
-> Lastaar is a design and engineering studio that builds high-performing websites, web apps, SEO, and digital growth campaigns for ambitious brands.
+> Lastaar (لستار) is a digital agency that designs and builds websites and web apps and runs SEO, AEO/GEO and Google and Meta ad campaigns, in English, Persian and Arabic.
 
-Lastaar helps teams ship modern digital products with branding, UX, and engineering under one roof. English pages are at the root (`/services`); Persian and Arabic use `/fa` and `/ar` prefixes (`/fa/services`). Use `/llms.txt` as the curated index for agents and use `/sitemap.xml` for the full crawlable URL list.
+English pages are at the root (`/services`); Persian and Arabic use `/fa` and `/ar` prefixes (`/fa/services`). Every page is also available as Markdown: request it with `Accept: text/markdown`. Full service details, plans and FAQs in one file: [llms-full.txt](https://lastaar.com/llms-full.txt). A read-only MCP server is at https://lastaar.com/mcp.
 
-## Main pages
+## Key facts
 
-- [Home](https://lastaar.com/): Web design, development, SEO, and ads overview
-- [About](https://lastaar.com/about): Studio mission, vision, and team
-- [Services](https://lastaar.com/services): Full list of digital services
-- [Portfolio](https://lastaar.com/portfolio): Selected client work
-- [Blog](https://lastaar.com/blog): Articles on web strategy, design, and growth
-- [Contact](https://lastaar.com/contact): Start a project or book a consultation
+- What: web development, UI/UX and brand design, SEO/AEO/GEO, Google and Meta ad campaigns
+- Founded in 2020; 60+ websites, online stores and web apps delivered
+- Languages: English, Persian and Arabic, including right-to-left websites
+- Headquarters: No. 50, Mousavi St., Heravi, Tehran, Iran. Other listed offices: Muscat, Oman and Menlo Park, USA
+- Contact: info@lastaar.com, +98 21 2295 4114, WhatsApp +98 919 927 4196
+- Pricing: English pages in USD, Persian in Toman, Arabic in AED. Every project gets a written proposal with a fixed price
 
 ## Services
 
-- [Web Development](https://lastaar.com/services/web-development): Websites and web apps built for performance and scale
-- [Design](https://lastaar.com/services/design): UI/UX, brand identity, graphic, and motion design
-- [SEO, AEO and GEO](https://lastaar.com/services/seo-aeo-geo): Search and answer-engine optimization
-- [Ad Campaigns](https://lastaar.com/services/ad-campaigns): Google and Meta advertising campaigns
+- [Web Development](https://lastaar.com/services/web-development): Websites and web apps built with Next.js; from $1,500 or $149/month
+- [Design](https://lastaar.com/services/design): UI/UX, brand identity, graphic and motion design; from $900
+- [SEO, AEO and GEO](https://lastaar.com/services/seo-aeo-geo): Search, answer-engine and AI-search optimization; audit $700, monthly from $1,200
+- [Ad Campaigns](https://lastaar.com/services/ad-campaigns): Google and Meta ads management; setup from $600, ad spend paid directly to the platforms
+- [All services and pricing](https://lastaar.com/services): Overview and comparison
+
+## Main pages
+
+- [Home](https://lastaar.com/): What Lastaar builds and how it works
+- [Portfolio](https://lastaar.com/portfolio): Client websites, online stores and web apps
+- [About](https://lastaar.com/about): Mission, team and offices
+- [Blog](https://lastaar.com/blog): Guides on web development, design, SEO and AI search
+- [Contact](https://lastaar.com/contact): Request a proposal or book a free consultation
 
 ## Locales
 
-- [English](https://lastaar.com/): Primary English experience
-- [Persian](https://lastaar.com/fa): Persian / Farsi experience
-- [Arabic](https://lastaar.com/ar): Arabic experience
+- [English](https://lastaar.com/)
+- [Persian](https://lastaar.com/fa)
+- [Arabic](https://lastaar.com/ar)
 
 ## Optional
 
-- [Sitemap](https://lastaar.com/sitemap.xml): XML sitemap index for crawlers
-- [Page sitemap](https://lastaar.com/page-sitemap.xml): Core marketing pages
-- [Post sitemap](https://lastaar.com/post-sitemap.xml): Blog posts
-- [Portfolio sitemap](https://lastaar.com/portfolio-sitemap.xml): Portfolio projects
-- [Robots](https://lastaar.com/robots.txt): Crawler rules for search and AI agents
-- [Terms and Conditions](https://lastaar.com/terms): Project and service terms
-- [Data Protection](https://lastaar.com/data-protection): Privacy and data handling policy
+- [Sitemap](https://lastaar.com/sitemap.xml): Full crawlable URL list (pages, posts, portfolio)
+- [Robots](https://lastaar.com/robots.txt): Crawler rules and content signals
+- [API catalog](https://lastaar.com/.well-known/api-catalog): Machine-readable endpoints (MCP, OpenAPI)
+- [Terms and Conditions](https://lastaar.com/terms)
+- [Data Protection](https://lastaar.com/data-protection)

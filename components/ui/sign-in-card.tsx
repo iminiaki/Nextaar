@@ -384,7 +384,7 @@ export function Component({ mode = 'login' }: ComponentProps) {
                     {/* <!-- SVG_LOGO --> */}
                     <span className="">
                     <Link href='/en' className='group/link'>
-                    <Image src="/Nextaar.png" alt="Lastaar" width={64} height={64} />
+                    <Image src="/lastaar-logo.png" alt="Lastaar" width={64} height={64} />
                     </Link>
                     </span>
                     

@@ -1,4 +1,6 @@
 import type { CollectionConfig, FieldHook } from "payload";
+import { indexNowAfterChange } from "../lib/indexnow";
+import { languageField } from "./language-field";
 
 function extractPlainTextFromLexical(value: any): string {
   if (!value) return "";
@@ -44,6 +46,7 @@ export const Posts: CollectionConfig = {
     },
   },
   hooks: {
+    afterChange: [indexNowAfterChange("posts", "/blog")],
     beforeChange: [
       async ({ data, context }) => {
         // Calculate reading time from richText `body`
@@ -75,66 +78,40 @@ export const Posts: CollectionConfig = {
   },
 
   admin: {
-    preview: (doc, options) => {
-      const { id, slug, title } = doc as any;
+    preview: (doc) => {
+      const { id, slug, language } = doc as any;
       const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
       const token = process.env.DRAFT_SECRET || "dev-secret";
-      const loc =
-        typeof (options as any)?.locale === "string"
-          ? (options as any).locale
-          : "en";
-      const slugify = (val: string): string => {
-        const base = (val || "")
-          .toString()
-          .normalize("NFKD")
-          .trim()
-          .toLowerCase();
-        const dashed = base.replace(/[\s_]+/g, "-");
-        const cleaned = dashed.replace(/[^\p{L}\p{N}-]+/gu, "");
-        const collapsed = cleaned.replace(/-+/g, "-").replace(/^-|-$/g, "");
-        return collapsed || "untitled";
-      };
-      const getLocalized = (obj: any, l: string): string | undefined => {
-        if (!obj) return undefined;
-        if (typeof obj === "object" && typeof obj[l] === "string")
-          return obj[l] as string;
-        if (typeof obj === "string") return obj as string;
-        return undefined;
-      };
-      const localizedTitle = getLocalized(title, loc) || "untitled";
-      const finalSlug = (() => {
-        const s = getLocalized(slug, loc);
-        if (s && s.trim() !== "") return s;
-        return slugify(String(localizedTitle));
-      })();
+      const loc = typeof language === "string" ? language : "en";
       const idParam = id ? `&id=${encodeURIComponent(String(id))}` : "";
-      return `${base}/api/draft?secret=${encodeURIComponent(
-        token
-      )}&slug=${encodeURIComponent(
-        String(finalSlug)
+      return `${base}/api/draft?secret=${encodeURIComponent(token)}&slug=${encodeURIComponent(
+        String(slug || "untitled")
       )}&locale=${encodeURIComponent(loc)}${idParam}`;
     },
     useAsTitle: "title",
+    defaultColumns: ["title", "language", "_status", "updatedAt"],
+    listSearchableFields: ["title", "slug"],
     group: "Blog",
   },
+  // A slug only has to be unique within its language.
+  indexes: [{ fields: ["language", "slug"], unique: true }],
   versions: {
     drafts: {
       autosave: true,
     },
   },
   fields: [
+    languageField,
     {
       name: "title",
       type: "text",
       required: true,
-      localized: true,
     },
     {
       name: "slug",
       type: "text",
       required: true,
-      localized: true,
-      unique: true,
+      index: true,
       admin: {
         position: "sidebar",
         // readOnly: true,
@@ -196,8 +173,11 @@ export const Posts: CollectionConfig = {
       name: "categories",
       type: "relationship",
       relationTo: "categories" as any,
-      hasMany: true,   // allow multiple categories per post
-      required: false, // set true if you want every post to have at least one category
+      hasMany: true,
+      required: false,
+      // Only categories of the post's own language.
+      filterOptions: ({ data }) =>
+        data?.language ? { language: { equals: data.language } } : true,
       admin: {
         position: "sidebar",
       },
@@ -205,20 +185,17 @@ export const Posts: CollectionConfig = {
     {
       name: "excerpt",
       type: "text",
-      localized: true,
     },
 
     {
       name: "body",
       type: "richText",
-      localized: true,
       // Uses root editor (payload.config.ts) with Table + FAQ + FixedToolbar
     },
     {
       name: "author",
       type: "relationship",
       relationTo: "users",
-      // localized: true,
     },
     {
       name: "readingTime",
@@ -228,9 +205,9 @@ export const Posts: CollectionConfig = {
   name: "seo",
   type: "group",
   fields: [
-    { name: "metaTitle", type: "text", localized: true },
-    { name: "metaDescription", type: "textarea", localized: true },
-    { name: "metaKeywords", type: "text", localized: true },
+    { name: "metaTitle", type: "text" },
+    { name: "metaDescription", type: "textarea" },
+    { name: "metaKeywords", type: "text" },
   ],
 },
     {
@@ -238,7 +215,6 @@ export const Posts: CollectionConfig = {
       type: "upload",
       relationTo: "media",
       admin: { position: "sidebar" },
-      localized: true,
     },
   ],
   
