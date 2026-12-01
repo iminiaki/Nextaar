@@ -742,6 +742,13 @@ html[dir="rtl"] .post-prose :where(p, li, td, dd, blockquote) {
     pointer-events: none;
     mix-blend-mode: var(--glow-blend, plus-lighter);
   }
+  /* The blurred layers get room around the button. If blurred content touches the edge of
+     its own box, iOS Safari clamps the blur there and smears the edge pixels into straight
+     lines across the page; the ring is placed back on the button edge inside this padding. */
+  .glow-fx[data-layer] {
+    --glow-pad: 0.6em;
+    inset: calc(var(--glow-pad) * -1);
+  }
   .glow-fx[data-layer="bloom"] {
     filter: blur(var(--glow-blur));
   }
@@ -760,7 +767,7 @@ html[dir="rtl"] .post-prose :where(p, li, td, dd, blockquote) {
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
   .glow-fx[data-layer] .glow-ring {
-    inset: calc(var(--glow-ring) * -0.25);
+    inset: calc(var(--glow-pad) - var(--glow-ring) * 0.25);
     padding: calc(var(--glow-ring) * 1.5);
   }
   @media (prefers-reduced-motion: reduce) {
