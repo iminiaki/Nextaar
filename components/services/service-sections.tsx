@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { ArrowRight, CheckCircle2, ExternalLink, Quote, Star } from "lucide-react"
+import { ArrowRight, CheckCircle2, ExternalLink, Quote } from "lucide-react"
+import { StarRating } from "@/components/ui/star-rating"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { PlanContactDialog } from "@/components/plan-contact-dialog"
 import { PortfolioCard } from "@/components/portfolio/portfolio-card"
@@ -186,11 +187,7 @@ export function ReviewCards({ locale, names }: { locale: Locale; names: string[]
       {reviews.map((review) => (
         <figure key={review.name.en} className="flex h-full flex-col rounded-2xl border bg-card/60 p-6 backdrop-blur">
           <div className="flex items-center justify-between">
-            <span className="flex gap-0.5 text-amber-500" role="img" aria-label="5/5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="h-4 w-4 fill-current" />
-              ))}
-            </span>
+            <StarRating className="text-amber-500" label="5/5" />
             <Quote className="h-5 w-5 text-primary/40" aria-hidden />
           </div>
           <blockquote className="mt-4 line-clamp-6 flex-1 text-sm leading-7 text-muted-foreground">

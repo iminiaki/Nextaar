@@ -1,8 +1,9 @@
 import Link from "next/link"
-import { ExternalLink, Quote, Star } from "lucide-react"
+import { ExternalLink } from "lucide-react"
+import { StarRating } from "@/components/ui/star-rating"
+import { ReviewCard } from "@/components/home/review-card"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { isRTL, type Locale } from "@/lib/i18n"
-import { cn } from "@/lib/utils"
 import {
   Carousel,
   CarouselContent,
@@ -10,14 +11,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 
 export const googleMapsUrl =
   "https://www.google.com/maps/place/Lastaar+%7C+%D9%84%D8%B3%D8%AA%D8%A7%D8%B1%E2%80%AD/@35.7659198,51.4769061,17z/data=!3m1!4b1!4m6!3m5!1s0x3f8e05ee0654343b:0x652d02d8db699746!8m2!3d35.7659155!4d51.479481!16s%2Fg%2F11tsp59ygr?entry=ttu&g_ep=EgoyMDI2MDUwNi4wIKXMDSoASAFQAw%3D%3D"
@@ -271,11 +264,7 @@ export function GoogleReviews({ locale }: { locale: Locale }) {
               </div>
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="rounded-2xl border bg-background/70 px-4 py-3">
-                  <div className="flex items-center gap-1 text-yellow-500">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                      <Star key={index} className="h-4 w-4 fill-current" />
-                    ))}
-                  </div>
+                  <StarRating className="text-yellow-500" label={t.rating} />
                   <p className="mt-1 text-sm font-medium">{t.rating}</p>
                   <p className="text-xs text-muted-foreground">{t.source}</p>
                 </div>
@@ -305,75 +294,16 @@ export function GoogleReviews({ locale }: { locale: Locale }) {
             <CarouselContent className="-ml-4 items-stretch">
               {googleReviews.map((review, index) => (
                 <CarouselItem key={`${review.name.en}-${index}`} className="basis-full pl-4 md:basis-1/2 xl:basis-1/3">
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <button
-                        type="button"
-                        className="group relative flex h-full min-h-[260px] w-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-background/70 p-5 text-start shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg hover:shadow-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-                      >
-                        <div aria-hidden className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl transition group-hover:bg-primary/20" />
-                        <div className="relative flex items-start gap-3">
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary ring-1 ring-primary/20">
-                            {initials(review.name[locale])}
-                          </div>
-                          <div className="min-w-0">
-                            <h3 className="truncate text-base font-semibold">{review.name[locale]}</h3>
-                            <p className="truncate text-xs text-muted-foreground">{review.meta[locale]}</p>
-                          </div>
-                          <Quote className={cn("ms-auto h-5 w-5 shrink-0 text-primary/50", rtl && "scale-x-[-1]")} />
-                        </div>
-                        <div className="mt-4 flex items-center gap-2">
-                          <div className="flex items-center gap-0.5 text-yellow-500">
-                            {Array.from({ length: 5 }).map((_, starIndex) => (
-                              <Star key={starIndex} className="h-4 w-4 fill-current" />
-                            ))}
-                          </div>
-                          <span className="text-xs text-muted-foreground">{t[review.timeKey]}</span>
-                        </div>
-                        <p className="mt-4 line-clamp-4 text-sm leading-7 text-muted-foreground">{review.text[locale]}</p>
-                        <span className="mt-auto pt-4 text-sm font-medium text-primary">{t.readFull}</span>
-                      </button>
-                    </DialogTrigger>
-                    <DialogContent
-                      className="max-h-[min(760px,calc(100vh-2rem))] overflow-y-auto border-0 bg-transparent p-0 shadow-none sm:max-w-2xl"
-                      dir={rtl ? "rtl" : "ltr"}
-                    >
-                      <div className="relative rounded-3xl border bg-card p-6 shadow-sm backdrop-blur md:p-8">
-                        <div
-                          aria-hidden
-                          className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl"
-                        >
-                          <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-fuchsia-500/15 blur-3xl" />
-                          <div className="absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl" />
-                        </div>
-                        <div className="relative flex flex-col gap-6">
-                          <DialogHeader className={cn("text-start", rtl && "sm:text-right")}>
-                            <DialogTitle>{review.name[locale]}</DialogTitle>
-                            <DialogDescription>{t.fullReview}</DialogDescription>
-                          </DialogHeader>
-                          <div className="flex items-center gap-3">
-                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary ring-1 ring-primary/20">
-                              {initials(review.name[locale])}
-                            </div>
-                            <div className="min-w-0">
-                              <p className="text-sm text-muted-foreground">{review.meta[locale]}</p>
-                              <div className={cn("mt-1 flex items-center gap-2", rtl && "flex-row-reverse justify-end")}>
-                                <div className="flex items-center gap-0.5 text-yellow-500">
-                                  {Array.from({ length: 5 }).map((_, starIndex) => (
-                                    <Star key={starIndex} className="h-4 w-4 fill-current" />
-                                  ))}
-                                </div>
-                                <span className="text-xs text-muted-foreground">{t[review.timeKey]}</span>
-                              </div>
-                            </div>
-                          </div>
-                          <p className={cn("text-sm leading-8 text-muted-foreground", rtl && "text-right")}>
-                            {review.text[locale]}
-                          </p>
-                        </div>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+                  <ReviewCard
+                    name={review.name[locale]}
+                    meta={review.meta[locale]}
+                    text={review.text[locale]}
+                    time={t[review.timeKey]}
+                    initials={initials(review.name[locale])}
+                    readFull={t.readFull}
+                    fullReview={t.fullReview}
+                    rtl={rtl}
+                  />
                 </CarouselItem>
               ))}
             </CarouselContent>

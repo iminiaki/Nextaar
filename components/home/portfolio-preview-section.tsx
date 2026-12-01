@@ -85,11 +85,6 @@ export function PortfolioPreviewSection({
   const [pageCount, setPageCount] = useState(0)
   const rtl = isRTL(locale)
   const slideCount = useMemo(() => Children.count(children), [children])
-  const dotLabel = {
-    en: (index: number) => `Go to slide ${index + 1}`,
-    fa: (index: number) => `رفتن به اسلاید ${index + 1}`,
-    ar: (index: number) => `الانتقال إلى الشريحة ${index + 1}`,
-  }[locale]
 
   const updatePagination = useCallback(() => {
     const el = scrollRef.current
@@ -97,15 +92,6 @@ export function PortfolioPreviewSection({
 
     setPageCount(getPageCount(el))
     setActivePage(getActivePage(el))
-  }, [])
-
-  const scrollToPage = useCallback((pageIndex: number) => {
-    const el = scrollRef.current
-    if (!el) return
-
-    const slide = el.children[pageIndex] as HTMLElement | undefined
-    slide?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" })
-    setActivePage(pageIndex)
   }, [])
 
   useLayoutEffect(() => {
@@ -261,26 +247,16 @@ export function PortfolioPreviewSection({
           </div>
 
           {pageCount > 1 ? (
-            <div
-              data-portfolio-dots
-              className="mt-6 flex items-center justify-center gap-1.5"
-              role="tablist"
-              aria-label={locale === "fa" ? "اسلایدها" : locale === "ar" ? "الشرائح" : "Slides"}
-            >
+            // Position indicator only (not clickable): dots this small fail touch-target size,
+            // and every slide is reachable by swiping or dragging, or by tabbing through the cards.
+            <div data-portfolio-dots aria-hidden className="mt-6 flex items-center justify-center gap-1.5">
               {Array.from({ length: pageCount }).map((_, index) => (
-                <button
+                <span
                   key={index}
-                  type="button"
-                  role="tab"
-                  onClick={() => scrollToPage(index)}
                   className={cn(
                     "h-1.5 rounded-full transition-all",
-                    index === activePage
-                      ? "w-4 bg-primary"
-                      : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50",
+                    index === activePage ? "w-4 bg-primary" : "w-1.5 bg-muted-foreground/30",
                   )}
-                  aria-label={dotLabel(index)}
-                  aria-selected={index === activePage}
                 />
               ))}
             </div>
