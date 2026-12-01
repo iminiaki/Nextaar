@@ -762,9 +762,8 @@ html[dir="rtl"] .post-prose :where(p, li, td, dd, blockquote) {
     border-radius: inherit;
     padding: var(--glow-ring);
     background: var(--glow-arcs, none);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    /* Shaped into a ring by a clip-path that useGlow computes from the button size
+       (ringClip in glow-button.tsx); nothing shows before then since --glow-arcs is unset. */
   }
   .glow-fx[data-layer] .glow-ring {
     inset: calc(var(--glow-pad) - var(--glow-ring) * 0.25);
