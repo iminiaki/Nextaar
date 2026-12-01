@@ -21,7 +21,9 @@ const HOME_LABEL = { en: "Home", fa: "خانه", ar: "الرئيسية" } as con
 
 import { localePrefix } from "@/lib/locale-path"
 
-export const revalidate = 3600
+// Filters and pagination come from ?category=, ?q= and ?page=, so this list renders per
+// request (its Payload queries are still cached). Every other page is served from cache.
+export const dynamic = "force-dynamic"
 
 function getLocalizedName(category: any, locale: Locale) {
   const name = category?.name

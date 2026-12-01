@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useMemo, useState } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 import { ChevronRight, Home } from "lucide-react"
 import { isRTL, type Locale } from "@/lib/i18n"
@@ -85,9 +85,27 @@ function getLocalizedField(value: unknown, locale: Locale) {
   return undefined
 }
 
+/**
+ * Reports ?category= to the breadcrumbs. Kept in its own Suspense boundary: reading search
+ * params on a cached page would otherwise leave the whole breadcrumb out of the server HTML.
+ */
+function CategoryParam({ onChange }: { onChange: (slug: string | undefined) => void }) {
+  const category = useSearchParams().get("category") ?? undefined
+  useEffect(() => onChange(category), [category, onChange])
+  return null
+}
+
+function safeDecode(value: string) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 export function Breadcrumbs({ locale }: { locale: Locale }) {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
+  const [categorySlug, setCategorySlug] = useState<string | undefined>(undefined)
   const [blogPost, setBlogPost] = useState<BlogPostBreadcrumb | null>(null)
   const [blogCategory, setBlogCategory] = useState<{ label: string; slug: string } | null>(null)
   const rtl = isRTL(locale)
@@ -96,7 +114,6 @@ export function Breadcrumbs({ locale }: { locale: Locale }) {
   const routeSegments = pathLocale === locale ? segments.slice(1) : segments
   const isBlogPost = routeSegments[0] === "blog" && routeSegments.length === 2
   const postSlug = isBlogPost ? routeSegments[1] : undefined
-  const categorySlug = searchParams.get("category") ?? undefined
   const isBlogCategory =
     routeSegments[0] === "blog" && routeSegments.length === 1 && Boolean(categorySlug)
 
@@ -115,7 +132,8 @@ export function Breadcrumbs({ locale }: { locale: Locale }) {
           depth: "2",
           locale,
         })
-        params.set("where[slug][equals]", postSlug)
+        params.set("where[slug][equals]", safeDecode(postSlug ?? ""))
+        params.set("where[language][equals]", locale)
 
         const response = await fetch(`/api/posts?${params.toString()}`, {
           signal: controller.signal,
@@ -163,6 +181,7 @@ export function Breadcrumbs({ locale }: { locale: Locale }) {
           locale,
         })
         params.set("where[slug][equals]", categorySlug)
+        params.set("where[language][equals]", locale)
 
         const response = await fetch(`/api/categories?${params.toString()}`, {
           signal: controller.signal,
@@ -244,6 +263,9 @@ export function Breadcrumbs({ locale }: { locale: Locale }) {
       dir={rtl ? "rtl" : "ltr"}
       className="container mx-auto px-4 pt-20 md:pt-24"
     >
+      <Suspense fallback={null}>
+        <CategoryParam onChange={setCategorySlug} />
+      </Suspense>
       <ol className="inline-flex max-w-full items-center gap-1 rounded-full border bg-background/75 px-3 py-2 text-xs text-muted-foreground shadow-sm backdrop-blur">
         {items.map((item, index) => {
           const isLast = index === items.length - 1

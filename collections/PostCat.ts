@@ -1,5 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { languageField } from "./language-field";
+import { revalidateAfterChange, revalidateAfterDelete } from "../lib/revalidate";
 
 export const Categories: CollectionConfig = {
   slug: "categories",
@@ -14,6 +15,7 @@ export const Categories: CollectionConfig = {
   },
   // The same slug can exist once per language.
   indexes: [{ fields: ["language", "slug"], unique: true }],
+  hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
   access: {
     read: () => true, // public can read categories
   },

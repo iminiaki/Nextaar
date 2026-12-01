@@ -62,8 +62,9 @@ export async function generateMetadata({ params }: Params) {
   })
 }
 
+// Rendered on first visit and cached (see the locale layout); the build has no database.
 export async function generateStaticParams() {
-  return ["en", "fa", "ar"].flatMap((locale) => serviceContents.map((s) => ({ locale, slug: s.slug })))
+  return []
 }
 
 function serviceSchemas(service: ServiceContent, locale: Locale) {

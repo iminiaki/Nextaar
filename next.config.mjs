@@ -14,6 +14,19 @@ const SECURITY_HEADERS = [
 const nextConfig = {
   // Don't advertise the stack in every response.
   poweredByHeader: false,
+  // English pages have no prefix (/services) but render from app/(app)/[locale] as /en/...
+  // "afterFiles" runs after app routes and public files (robots.txt, /api, /admin...) are
+  // matched, so only page paths get here. Done here rather than in middleware so the
+  // rewritten path matches the cached (ISR) page.
+  async rewrites() {
+    return {
+      afterFiles: [
+        { source: "/", destination: "/en" },
+        // Not Payload (/api, /admin) or other dynamic non-page routes (/.well-known/...).
+        { source: "/:path((?!(?:en|fa|ar|api|admin|_next|\\.well-known)(?:/|$)).+)", destination: "/en/:path" },
+      ],
+    }
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

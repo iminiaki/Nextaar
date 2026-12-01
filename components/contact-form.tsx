@@ -35,6 +35,7 @@ export function ContactForm({
   onSuccess,
   services,
   defaultService,
+  serviceFromQuery,
   serviceLabel,
   serviceNotSure,
   sending,
@@ -60,6 +61,8 @@ export function ContactForm({
   /** Optional service picker. Leave out `services` to hide it (e.g. in the plan dialog). */
   services?: { value: string; label: string }[]
   defaultService?: string
+  /** Preselect the service from ?service=<slug> (read in the browser so the page can be cached). */
+  serviceFromQuery?: boolean
   serviceLabel?: string
   serviceNotSure?: string
   sending?: string
@@ -69,6 +72,13 @@ export function ContactForm({
   const pathname = usePathname()
   const [phone, setPhone] = useState("")
   const formRef = useRef<HTMLFormElement>(null)
+  const serviceRef = useRef<HTMLSelectElement>(null)
+
+  useEffect(() => {
+    if (!serviceFromQuery || !serviceRef.current) return
+    const requested = new URLSearchParams(window.location.search).get("service")
+    if (requested && services?.some((s) => s.value === requested)) serviceRef.current.value = requested
+  }, [serviceFromQuery, services])
   const [state, formAction, pending] = useActionState<LeadState, FormData>(submitLead, { status: "idle" })
 
   useEffect(() => {
@@ -143,6 +153,7 @@ export function ContactForm({
             {serviceLabel ?? "Service"}
           </label>
           <select
+            ref={serviceRef}
             id={`${id}-service`}
             name="service"
             defaultValue={defaultService ?? "not-sure"}

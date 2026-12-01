@@ -5,6 +5,7 @@ import { getPayload } from "payload"
 import payloadConfig from "@/payload.config"
 import type { Locale } from "@/lib/i18n"
 import { localeHref } from "@/lib/locale-path"
+import { CMS_CACHE_TAG } from "@/lib/revalidate"
 
 export const REVALIDATE_SECONDS = 3600
 export const CACHE_VERSION = 'portfolio-images-v8'
@@ -68,7 +69,7 @@ export const findPosts = cache(async (options: FindPostsOptions) => {
   return unstable_cache(
     () => findPostsUncached(options),
     ["find-posts", cacheKey],
-    { revalidate: REVALIDATE_SECONDS, tags: [`posts-${locale}`] }
+    { revalidate: REVALIDATE_SECONDS, tags: [CMS_CACHE_TAG, `posts-${locale}`] }
   )()
 })
 
@@ -114,7 +115,7 @@ export const findPortfolio = cache(async (options: FindPortfolioOptions) => {
   return unstable_cache(
     () => findPortfolioUncached(options),
     ["find-portfolio", CACHE_VERSION, cacheKey],
-    { revalidate: REVALIDATE_SECONDS, tags: [`portfolio-${locale}`] }
+    { revalidate: REVALIDATE_SECONDS, tags: [CMS_CACHE_TAG, `portfolio-${locale}`] }
   )()
 })
 
@@ -142,7 +143,7 @@ export const findCategories = cache(async (locale: Locale) => {
   return unstable_cache(
     () => findCategoriesUncached(locale),
     ["find-categories", locale],
-    { revalidate: REVALIDATE_SECONDS, tags: [`categories-${locale}`] }
+    { revalidate: REVALIDATE_SECONDS, tags: [CMS_CACHE_TAG, `categories-${locale}`] }
   )()
 })
 
@@ -181,7 +182,7 @@ export const findPostBySlug = cache(async (locale: Locale, slug: string) => {
   return unstable_cache(
     () => findPostBySlugUncached(locale, normalizedSlug),
     ["find-post-by-slug", locale, normalizedSlug],
-    { revalidate: REVALIDATE_SECONDS, tags: [`posts-${locale}`, `post-${normalizedSlug}`] }
+    { revalidate: REVALIDATE_SECONDS, tags: [CMS_CACHE_TAG, `posts-${locale}`, `post-${normalizedSlug}`] }
   )()
 })
 
@@ -282,7 +283,7 @@ export const findPortfolioBySlug = cache(async (locale: Locale, slug: string) =>
   return unstable_cache(
     () => findPortfolioBySlugUncached(locale, slug),
     ["find-portfolio-by-slug", CACHE_VERSION, locale, slug],
-    { revalidate: REVALIDATE_SECONDS, tags: [`portfolio-${locale}`, `portfolio-item-${slug}`] }
+    { revalidate: REVALIDATE_SECONDS, tags: [CMS_CACHE_TAG, `portfolio-${locale}`, `portfolio-item-${slug}`] }
   )()
 })
 
