@@ -5,6 +5,7 @@ import localFont from "next/font/local"
 import "../../globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { GoogleTag } from "@/components/google-tag"
+import { ContactEventTracker } from "@/components/analytics/contact-event-tracker"
 import { notFound, redirect } from "next/navigation"
 import { AccentProvider } from "@/components/accent-provider"
 import { LocaleProvider } from "@/components/locale-provider"
@@ -100,6 +101,7 @@ export default async function LocaleLayout({
       </head>
       <body className="font-sans">
         <GoogleTag />
+        <ContactEventTracker />
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
     <AccentProvider>
       <JsonLd data={[buildOrganizationSchema(locale), buildWebSiteSchema(locale)]} />

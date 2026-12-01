@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { CheckCircle2 } from "lucide-react"
 import { submitLead, type LeadState } from "@/app/actions"
+import { trackEvent } from "@/lib/analytics"
 import { useLocale } from "@/components/locale-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -33,6 +34,7 @@ export function ContactForm({
   send,
   success,
   onSuccess,
+  formName = "contact",
   services,
   defaultService,
   serviceFromQuery,
@@ -58,6 +60,8 @@ export function ContactForm({
   send: string
   success: string
   onSuccess?: () => void
+  /** Sent to GA4 as form_name on generate_lead. */
+  formName?: string
   /** Optional service picker. Leave out `services` to hide it (e.g. in the plan dialog). */
   services?: { value: string; label: string }[]
   defaultService?: string
@@ -83,6 +87,12 @@ export function ContactForm({
 
   useEffect(() => {
     if (state.status !== "ok") return
+    // Successful submit only; the honeypot also returns "ok", so skip bots that filled it.
+    // No field values are sent to GA.
+    const honeypot = formRef.current?.elements.namedItem("website")
+    if (!(honeypot instanceof HTMLInputElement && honeypot.value)) {
+      trackEvent("generate_lead", { form_name: formName, page_location: window.location.href })
+    }
     formRef.current?.reset()
     setPhone("")
     onSuccess?.()

@@ -64,7 +64,7 @@ export function PlanContactDialog({
           <DialogTitle>{contact.title}</DialogTitle>
           <DialogDescription>{contact.subtitle}</DialogDescription>
         </DialogHeader>
-        <ContactForm id={id} bare {...contact} />
+        <ContactForm id={id} bare formName="service_plan_dialog" {...contact} />
       </DialogContent>
     </Dialog>
   )
