@@ -16,6 +16,27 @@ import { AGENT_LINK_HEADER, AGENT_MARKDOWN_HEADER, AGENT_MARKDOWN_PATH_HEADER } 
 const NOT_PAGES = /^\/(_next|api|admin|agent-md|mcp|healthz|\.well-known)(\/|$)/
 const EN_PREFIXED = /^\/en(\/|$)/
 
+/**
+ * Permanent redirects for URLs from the old site that still get traffic. Keys are decoded paths
+ * without a trailing slash; the request path is decoded before lookup, so %-encoded and raw
+ * Persian forms both match.
+ */
+const LEGACY_REDIRECTS = new Map<string, string>([
+  ["/پروکسی-تلگرام-چیست؟", "/fa/blog/پروکسی-تلگرام-چیست"],
+  ["/پروکسی-تلگرام-چیست", "/fa/blog/پروکسی-تلگرام-چیست"],
+])
+
+function legacyRedirectTarget(pathname: string) {
+  let decoded: string
+  try {
+    decoded = decodeURIComponent(pathname)
+  } catch {
+    return undefined
+  }
+  const key = decoded.length > 1 ? decoded.replace(/\/+$/, "") : decoded
+  return LEGACY_REDIRECTS.get(key)
+}
+
 /** Quality value a media type gets in an Accept header (0 when absent). */
 function acceptQuality(accept: string, type: string) {
   let best = 0
@@ -66,6 +87,13 @@ export function middleware(request: NextRequest) {
   }
 
   if (NOT_PAGES.test(pathname)) return NextResponse.next()
+
+  const legacyTarget = legacyRedirectTarget(pathname)
+  if (legacyTarget) {
+    const url = request.nextUrl.clone()
+    url.pathname = legacyTarget
+    return NextResponse.redirect(url, 301)
+  }
 
   // Old English URLs: /en/services -> /services (permanent, keeps rankings and links).
   if (EN_PREFIXED.test(pathname)) {

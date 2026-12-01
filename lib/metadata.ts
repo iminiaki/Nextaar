@@ -177,6 +177,14 @@ type PageMetadataInput = {
   modifiedTime?: string
   authors?: string[]
   tags?: string[]
+  /** Page-specific keywords (e.g. a post's SEO keywords). Falls back to the site defaults. */
+  keywords?: string[]
+}
+
+/** "a, b،c" -> ["a", "b", "c"]: a comma-separated keywords field (Latin or Arabic comma), deduplicated. */
+export function parseKeywords(value: unknown): string[] {
+  if (typeof value !== "string") return []
+  return [...new Set(value.split(/[,،]/).map((k) => k.trim()).filter(Boolean))]
 }
 
 function absoluteUrl(path = "") {
@@ -293,6 +301,7 @@ export function buildPageMetadata({
   authors,
   tags,
   alternatePaths,
+  keywords,
 }: PageMetadataInput): Metadata {
   const site = getSiteMetadata(locale)
   const seo = SITE_SEO[locale] ?? SITE_SEO.en
@@ -307,6 +316,7 @@ export function buildPageMetadata({
     title: { absolute: titleText },
     description: cleanDescription(description, titleText),
     ...(authors?.length ? { authors: authors.map((name) => ({ name })) } : null),
+    ...(keywords?.length ? { keywords } : null),
     alternates: {
       canonical: url,
       languages: languageAlternates(localized, alternatePaths),
