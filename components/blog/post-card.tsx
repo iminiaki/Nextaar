@@ -62,7 +62,7 @@ export function PostCard(props: PostCardProps) {
       <div className="absolute inset-0 rounded-[1.5rem] bg-gradient-to-br from-accent/20 via-transparent to-primary/5 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
       <div className="relative p-4 pb-0">
-        <div className="relative h-56 overflow-hidden rounded-2xl shadow-lg shadow-black/5">
+        <div className="relative aspect-[2/1] overflow-hidden rounded-2xl shadow-lg shadow-black/5">
           <ImageWithFallback
             src={imageUrl || "/placeholder.svg"}
             alt={imageAlt || title}
