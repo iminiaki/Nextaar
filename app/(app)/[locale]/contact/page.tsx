@@ -139,6 +139,7 @@ export default async function ContactPage({ params }: Params) {
         <div className="lg:col-span-7">
           <ContactForm
             bare
+            formName="contact_page"
             title={t.formTitle}
             subtitle={t.formSubtitle}
             nameLabel={dict.contact.nameLabel}
