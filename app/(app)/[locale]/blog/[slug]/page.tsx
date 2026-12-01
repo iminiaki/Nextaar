@@ -5,7 +5,8 @@ import Image from "next/image"
 import { RichText } from "@payloadcms/richtext-lexical/react"
 import { getDictionary, type Locale } from "@/lib/i18n"
 import { findPostBySlug, findRelatedPosts, getPayloadClient } from "@/lib/payload-queries"
-import { buildPageMetadata } from "@/lib/metadata"
+import { buildPageMetadata, parseKeywords } from "@/lib/metadata"
+import { extractFaqFromHeadings } from "@/lib/faq-schema"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { CalendarDays, UserRound, Clock3 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -16,7 +17,7 @@ import { SubscribeWidget } from "@/components/blog/subscribe-widget"
 import { PreferredSource } from "@/components/blog/preferred-source"
 import { PostCard } from "@/components/blog/post-card"
 import { localeHref } from "@/lib/locale-path"
-import { buildBlogPostingSchema, buildBreadcrumbSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
+import { buildBlogPostingSchema, buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
 
 export const revalidate = 3600
 
@@ -110,6 +111,8 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
     modifiedTime: post.updatedAt || post.publishedAt || post.createdAt,
     image: post.image?.url,
     authors: post.author?.name ? [post.author.name] : undefined,
+    // The post's own SEO keywords; buildPageMetadata keeps the site defaults when there are none.
+    keywords: parseKeywords(post.seo?.metaKeywords),
   })
 }
 
@@ -185,6 +188,10 @@ export default async function PostDetail({ params, searchParams }: PageProps) {
   const modified = post.updatedAt || published
   const labels = BLOG_LABEL[locale] ?? BLOG_LABEL.en
   const body = demoteBodyH1(post.body)
+  const faqs = extractFaqFromHeadings(body)
+  const schemaKeywords = [
+    ...new Set([...categories.map((c: any) => c.name as string), ...parseKeywords(post.seo?.metaKeywords)]),
+  ]
 
   return (
     <article className="container mx-auto px-4 py-16 md:py-24">
@@ -214,8 +221,9 @@ export default async function PostDetail({ params, searchParams }: PageProps) {
             datePublished: published,
             dateModified: modified,
             authorName: post.author?.name,
-            keywords: categories.map((c: any) => c.name),
+            keywords: schemaKeywords,
           }),
+          ...(faqs.length > 0 ? [buildFaqSchema(faqs)] : []),
         ]}
       />
       <div className="grid gap-10 lg:grid-cols-4">
