@@ -16,6 +16,7 @@ import { MobileBlogTOC } from "@/components/blog/mobile-toc"
 import { SubscribeWidget } from "@/components/blog/subscribe-widget"
 import { PreferredSource } from "@/components/blog/preferred-source"
 import { PostCard } from "@/components/blog/post-card"
+import { PostCta } from "@/components/blog/post-cta"
 import { localeHref } from "@/lib/locale-path"
 import { buildBlogPostingSchema, buildBreadcrumbSchema, buildFaqSchema, buildWebPageSchema, JsonLd } from "@/lib/seo-schema"
 
@@ -324,6 +325,10 @@ export default async function PostDetail({ params, searchParams }: PageProps) {
             <div id="post-content">
               <RichText data={body} />
             </div>
+          </RevealOnScroll>
+
+          <RevealOnScroll className="mt-12">
+            <PostCta locale={locale} />
           </RevealOnScroll>
 
           {/* End-of-article Preferred Sources (Google official button) */}
