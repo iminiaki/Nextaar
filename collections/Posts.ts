@@ -1,6 +1,7 @@
 import type { CollectionConfig, FieldHook } from "payload";
 import { indexNowAfterChange } from "../lib/indexnow";
 import { languageField } from "./language-field";
+import { revalidateAfterChange, revalidateAfterDelete } from "../lib/revalidate";
 
 function extractPlainTextFromLexical(value: any): string {
   if (!value) return "";
@@ -46,7 +47,8 @@ export const Posts: CollectionConfig = {
     },
   },
   hooks: {
-    afterChange: [indexNowAfterChange("posts", "/blog")],
+    afterChange: [indexNowAfterChange("posts", "/blog"), revalidateAfterChange],
+    afterDelete: [revalidateAfterDelete],
     beforeChange: [
       async ({ data, context }) => {
         // Calculate reading time from richText `body`

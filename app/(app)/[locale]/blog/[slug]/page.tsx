@@ -20,9 +20,24 @@ import { buildBlogPostingSchema, buildBreadcrumbSchema, buildWebPageSchema, Json
 
 export const revalidate = 3600
 
+// Rendered on first visit and cached (see the locale layout); the build has no database.
+export function generateStaticParams() {
+  return []
+}
+
 type PageProps = {
   params: Promise<{ locale: Locale; slug: string }>
   searchParams?: Promise<Record<string, string | string[] | undefined>>
+}
+
+/**
+ * The draft preview passes ?previewId=. Search params are only read in draft mode: reading
+ * them on a normal visit would make every post render per request instead of from cache.
+ */
+async function getPreviewId(isEnabled: boolean, searchParams: PageProps["searchParams"]) {
+  if (!isEnabled || !searchParams) return undefined
+  const value = (await searchParams).previewId
+  return typeof value === "string" ? value : undefined
 }
 
 /** The template renders the only <h1>; headings inside imported post bodies are demoted to <h2>. */
@@ -52,12 +67,8 @@ function getCategoryName(category: any, locale: Locale) {
 export async function generateMetadata({ params, searchParams }: PageProps) {
   const { locale, slug: rawSlug } = await params
   const slug = decodeURIComponent(rawSlug)
-  const resolvedSearchParams = searchParams ? await searchParams : undefined
   const { isEnabled } = await draftMode()
-  const previewId =
-    typeof resolvedSearchParams?.previewId === "string"
-      ? resolvedSearchParams.previewId
-      : undefined
+  const previewId = await getPreviewId(isEnabled, searchParams)
 
   let post: any | undefined
 
@@ -105,13 +116,9 @@ export async function generateMetadata({ params, searchParams }: PageProps) {
 export default async function PostDetail({ params, searchParams }: PageProps) {
   const { locale, slug: rawSlug } = await params
   const slug = decodeURIComponent(rawSlug)
-  const resolvedSearchParams = searchParams ? await searchParams : undefined
   const dict = await getDictionary(locale)
   const { isEnabled } = await draftMode()
-  const previewId =
-    typeof resolvedSearchParams?.previewId === "string"
-      ? resolvedSearchParams.previewId
-      : undefined
+  const previewId = await getPreviewId(isEnabled, searchParams)
   let post: any | undefined
 
   if (isEnabled && previewId) {

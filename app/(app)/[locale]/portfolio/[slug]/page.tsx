@@ -21,6 +21,11 @@ const CRUMBS = {
 
 export const revalidate = 3600
 
+// Rendered on first visit and cached (see the locale layout); the build has no database.
+export function generateStaticParams() {
+  return []
+}
+
 const labels: Record<
   Locale,
   {

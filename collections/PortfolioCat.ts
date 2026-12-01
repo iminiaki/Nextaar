@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { revalidateAfterChange, revalidateAfterDelete } from "../lib/revalidate";
 
 export const PortfolioCategories: CollectionConfig = {
   slug: "portfolioCategories",
@@ -10,6 +11,7 @@ export const PortfolioCategories: CollectionConfig = {
     useAsTitle: "name",
     group: "Portfolio",
   },
+  hooks: { afterChange: [revalidateAfterChange], afterDelete: [revalidateAfterDelete] },
   access: {
     read: () => true,
   },

@@ -1,5 +1,10 @@
 import type React from "react"
 import { Suspense } from "react"
+import { GeistSans } from "geist/font/sans"
+import localFont from "next/font/local"
+import "../../globals.css"
+import { ThemeProvider } from "@/components/theme-provider"
+import { GoogleTag } from "@/components/google-tag"
 import { notFound, redirect } from "next/navigation"
 import { AccentProvider } from "@/components/accent-provider"
 import { LocaleProvider } from "@/components/locale-provider"
@@ -23,9 +28,30 @@ import {
 import { getSiteMetadata } from "@/lib/metadata"
 import { localeHref } from "@/lib/locale-path"
 
-// The Docker build has no Postgres to reach during `next build`.
-// Render on demand so Payload queries run only at request time.
-export const dynamic = "force-dynamic"
+// Arabic/Persian font (Peyda)
+const Peyda = localFont({
+  src: [
+    { path: "../../../public/fonts/Peyda-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../../../public/fonts/Peyda-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../../../public/fonts/Peyda-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../../../public/fonts/Peyda-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../../../public/fonts/Peyda-ExtraBold.woff2", weight: "800", style: "normal" },
+    { path: "../../../public/fonts/Peyda-Black.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-peyda",
+  preload: false,
+  display: "swap",
+})
+
+/**
+ * Pages are cached (ISR) instead of rendered per request: each page is rendered on its
+ * first visit, served from cache after that, refreshed hourly (`revalidate` on the pages)
+ * and right away when content is published in Payload (lib/revalidate.ts).
+ * Nothing is prerendered at build time because the Docker build has no database.
+ */
+export function generateStaticParams() {
+  return []
+}
 
 /** Sync metadata so <meta name="description"> is present in the initial HTML head. */
 export async function generateMetadata({
@@ -59,13 +85,24 @@ export default async function LocaleLayout({
   ])
 
   return (
+    <html
+      lang={locale}
+      dir={isRTL(locale) ? "rtl" : "ltr"}
+      className={`${GeistSans.variable} ${Peyda.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <link rel="ard" href="/.well-known/ard.json" type="application/json" />
+        <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/json" />
+        {/* Umami (self-hosted, stats.radya.ir). Plain tag rather than next/script so it is
+            present in the server-rendered HTML. Cookieless — no consent banner needed. */}
+        <script defer src="https://stats.radya.ir/script.js" data-website-id="72c536e9-0679-49ec-910f-c2d94aed7c8f" />
+      </head>
+      <body className="font-sans">
+        <GoogleTag />
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
     <AccentProvider>
       <JsonLd data={[buildOrganizationSchema(locale), buildWebSiteSchema(locale)]} />
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `document.documentElement.lang='${locale}';document.documentElement.dir='${isRTL(locale) ? "rtl" : "ltr"}';`,
-        }}
-      />
       <LocaleProvider locale={locale}>
         <DeferredChrome />
         <div className="relative">
@@ -114,5 +151,8 @@ export default async function LocaleLayout({
         <WebMcpTools locale={locale} />
       </LocaleProvider>
     </AccentProvider>
+        </ThemeProvider>
+      </body>
+    </html>
   )
 }

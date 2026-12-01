@@ -12,7 +12,7 @@ import { localeHref } from "@/lib/locale-path"
 const HOME_LABEL = { en: "Home", fa: "خانه", ar: "الرئيسية" } as const
 export const revalidate = 3600
 
-type Params = { params: Promise<{ locale: string }>; searchParams: Promise<{ service?: string }> }
+type Params = { params: Promise<{ locale: string }> }
 
 const COPY: Record<
   Locale,
@@ -95,15 +95,13 @@ export async function generateMetadata({ params }: Params) {
   })
 }
 
-export default async function ContactPage({ params, searchParams }: Params) {
+export default async function ContactPage({ params }: Params) {
   const locale = await resolveLocale(params)
-  const { service: requestedService } = await searchParams
   const dict = await getDictionary(locale)
   const enDict = await getDictionary("en")
   const t = COPY[locale]
   const office = dict.footer.office
   const serviceOptions = services.map((s) => ({ value: s.slug, label: s.title[locale] }))
-  const defaultService = serviceOptions.some((s) => s.value === requestedService) ? requestedService : undefined
   const tel = (value: string) => value.replace(/[^+0-9]/g, "")
 
   const direct = [
@@ -159,7 +157,7 @@ export default async function ContactPage({ params, searchParams }: Params) {
             serviceLabel={dict.contact.serviceLabel}
             serviceNotSure={dict.contact.serviceNotSure}
             services={serviceOptions}
-            defaultService={defaultService}
+            serviceFromQuery
           />
         </div>
 

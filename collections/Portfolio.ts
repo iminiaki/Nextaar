@@ -1,5 +1,6 @@
 import type { CollectionConfig, FieldHook } from "payload";
 import { indexNowAfterChange } from "../lib/indexnow";
+import { revalidateAfterChange, revalidateAfterDelete } from "../lib/revalidate";
 
 export const Portfolio: CollectionConfig = {
   slug: "portfolio",
@@ -15,7 +16,8 @@ export const Portfolio: CollectionConfig = {
     drafts: { autosave: true },
   },
   hooks: {
-    afterChange: [indexNowAfterChange("portfolio", "/portfolio")],
+    afterChange: [indexNowAfterChange("portfolio", "/portfolio"), revalidateAfterChange],
+    afterDelete: [revalidateAfterDelete],
   },
   admin: {
     useAsTitle: "title",

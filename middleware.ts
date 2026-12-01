@@ -4,7 +4,7 @@ import {
   LOCALE_COOKIE,
   readCountryFromHeaders,
 } from "@/lib/locale-from-geo"
-import { AGENT_LINK_HEADER, AGENT_MARKDOWN_HEADER, AGENT_MARKDOWN_PATH_HEADER, LOCALE_HEADER } from "@/lib/agent/headers"
+import { AGENT_LINK_HEADER, AGENT_MARKDOWN_HEADER, AGENT_MARKDOWN_PATH_HEADER } from "@/lib/agent/headers"
 
 /**
  * URL scheme: English lives at the root (/services), Persian and Arabic keep a prefix (/fa/services).
@@ -14,7 +14,6 @@ import { AGENT_LINK_HEADER, AGENT_MARKDOWN_HEADER, AGENT_MARKDOWN_PATH_HEADER, L
 
 // Machine endpoints, Payload and metadata routes are never localized or rendered as Markdown.
 const NOT_PAGES = /^\/(_next|api|admin|agent-md|mcp|healthz|\.well-known)(\/|$)/
-const PREFIXED = /^\/(fa|ar)(?:\/|$)/
 const EN_PREFIXED = /^\/en(\/|$)/
 
 /** Quality value a media type gets in an Accept header (0 when absent). */
@@ -36,17 +35,6 @@ function wantsMarkdown(request: NextRequest) {
   const accept = request.headers.get("accept") ?? ""
   const markdown = acceptQuality(accept, "text/markdown")
   return markdown > 0 && markdown > acceptQuality(accept, "text/html")
-}
-
-/** Locale of a page path, passed to the root layout so <html lang/dir> is right in the server HTML. */
-function localeOf(pathname: string) {
-  return PREFIXED.exec(pathname)?.[1] ?? "en"
-}
-
-function withLocale(request: NextRequest) {
-  const headers = new Headers(request.headers)
-  headers.set(LOCALE_HEADER, localeOf(request.nextUrl.pathname))
-  return headers
 }
 
 /** Every HTML page advertises the agent resources and varies on Accept (Markdown negotiation). */
@@ -113,14 +101,9 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (PREFIXED.test(pathname)) {
-    return decorate(NextResponse.next({ request: { headers: withLocale(request) } }))
-  }
-
-  // Unprefixed page -> English route.
-  const url = request.nextUrl.clone()
-  url.pathname = pathname === "/" ? "/en" : `/en${pathname}`
-  return decorate(NextResponse.rewrite(url, { request: { headers: withLocale(request) } }))
+  // Unprefixed English paths are mapped to /en/... by the rewrite in next.config.mjs, not
+  // here: a middleware rewrite keeps the original path, so Next.js would skip the page cache.
+  return decorate(NextResponse.next())
 }
 
 export const config = {
