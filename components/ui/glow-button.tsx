@@ -164,6 +164,21 @@ function pill(w: number, h: number) {
   return { P, point, along }
 }
 
+/**
+ * Clip path for a `.glow-ring` box: the band between its pill outline and a pill inset by
+ * the ring width. Drawn as a path instead of a CSS mask over `border-radius`, because iOS
+ * Safari applied that mask without the rounding and showed the ring box's straight edges.
+ */
+function ringClip(W: number, H: number, t: number) {
+  const n = (v: number) => Math.round(v * 100) / 100
+  const pillPath = (x: number, y: number, w: number, h: number) => {
+    const r = Math.max(Math.min(w, h) / 2, 0)
+    return `M${n(x + r)} ${n(y)}H${n(x + w - r)}A${n(r)} ${n(r)} 0 0 1 ${n(x + w - r)} ${n(y + h)}H${n(x + r)}A${n(r)} ${n(r)} 0 0 1 ${n(x + r)} ${n(y)}Z`
+  }
+  const inner = W > 2 * t && H > 2 * t ? pillPath(t, t, W - 2 * t, H - 2 * t) : ""
+  return `path(evenodd, "${pillPath(0, 0, W, H)}${inner}")`
+}
+
 function hex(c: string, fallback: number[]) {
   const m = /^#?([\da-f]{3}|[\da-f]{6})$/i.exec(c.trim())
   if (!m) return fallback
@@ -203,7 +218,8 @@ function paint(rim: ReturnType<typeof pill>, h: number, f: number, blue: number[
     light(REST, dA, c, (1 - bright) * A.gain)
     light(BRIGHT, dA, c, bright * A.gain)
     light(TINT, wrap(s - B.s) / (h * B.scale), c, tint * B.gain)
-    const rgb = [0, 1, 2].map((k) => Math.min(255, 255 * c[0] + blue[k] * c[1] + magenta[k] * c[2]))
+    // c[0] is the white light from the reference; Lastaar uses only the two brand colours.
+    const rgb = [0, 1, 2].map((k) => Math.min(255, blue[k] * c[1] + magenta[k] * c[2]))
     const a = Math.max(...rgb) / 255
     lit.push(a > 0.004)
     // Light as color + alpha: adds up under plus-lighter, stays transparent where dark.
@@ -296,6 +312,10 @@ export function useGlow<T extends HTMLElement>(
     const resize = () => {
       h = el.offsetHeight || 1
       rim = pill(el.offsetWidth || 1, h)
+      el.querySelectorAll<HTMLElement>(".glow-ring").forEach((ring) => {
+        const t = parseFloat(getComputedStyle(ring).paddingTop) || 1
+        ring.style.clipPath = ringClip(ring.offsetWidth, ring.offsetHeight, t)
+      })
       if (!raf) draw()
     }
 
