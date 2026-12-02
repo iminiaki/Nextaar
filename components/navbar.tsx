@@ -158,7 +158,8 @@ export function Navbar({
     <header
       ref={headerRef}
       className={cn(
-        "z-30 max-w-7xl w-[calc(100%-2rem)] mx-auto",
+        // Matches the content width of the page's `container px-4` sections (xl: 80rem, 2xl: 96rem, minus padding).
+        "z-30 max-w-[78rem] 2xl:max-w-[94rem] w-[calc(100%-2rem)] mx-auto",
         !isSticky && "absolute inset-x-0 top-0",
         isSticky && "fixed top-2 inset-x-0 border backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm rounded-2xl",
       )}
