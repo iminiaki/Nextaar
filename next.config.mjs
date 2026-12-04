@@ -21,6 +21,11 @@ const nextConfig = {
   async rewrites() {
     return {
       afterFiles: [
+        // Next only serves public/ files that existed when the server started, so a
+        // Payload upload made after a deploy 404s at /media/<file> (and in next/image)
+        // until the next restart. Files that exist are still served statically; this
+        // only catches the missing ones and hands them to Payload's file route.
+        { source: "/media/:path*", destination: "/api/media/file/:path*" },
         { source: "/", destination: "/en" },
         // Not Payload (/api, /admin) or other dynamic non-page routes (/.well-known/...).
         { source: "/:path((?!(?:en|fa|ar|api|admin|_next|\\.well-known)(?:/|$)).+)", destination: "/en/:path" },
