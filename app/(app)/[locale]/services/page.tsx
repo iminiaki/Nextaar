@@ -28,6 +28,8 @@ import {
   ServicePortfolio,
   StatStrip,
 } from "@/components/services/service-sections"
+import { landingCard, landingContents, landingUi } from "@/lib/services/landing"
+import { localeHref } from "@/lib/locale-path"
 import { localePrefix } from "@/lib/locale-path"
 
 export const revalidate = 3600
@@ -103,7 +105,7 @@ export default async function ServicesPage({ params }: Params) {
             <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">{localize(hub.h1, locale)}</h1>
             <p className="mt-5 text-base leading-8 text-muted-foreground">{localize(hub.intro, locale)}</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild glow="always">
+              <Button asChild>
                 <Link href={`${base}/contact`}>
                   {t.getProposal}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -217,6 +219,36 @@ export default async function ServicesPage({ params }: Params) {
           ))}
         </ol>
       </section>
+
+      {/* Solution, industry and enterprise pages */}
+      {(["solution", "industry"] as const).map((kind) => {
+        const pages = landingContents.filter((page) => page.kind === kind || (kind === "industry" && page.kind === "enterprise"))
+        const title = kind === "solution" ? landingUi.solutionsTitle : landingUi.industriesTitle
+        return (
+          <section key={kind} className="mt-16" aria-labelledby={`hub-${kind}`}>
+            <SectionHeading id={`hub-${kind}`} title={localize(title, locale)} />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {pages.map((page) => {
+                const card = landingCard(page, locale, (path) => localeHref(locale, path))
+                return (
+                  <Link
+                    key={page.slug}
+                    href={card.href}
+                    className="group flex flex-col rounded-2xl border bg-card/60 p-6 backdrop-blur transition-colors hover:border-primary/40"
+                  >
+                    <h3 className="text-lg font-semibold">{card.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-6 text-muted-foreground">{localize(page.seoTitle, locale)}</p>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-fuchsia-700 dark:text-fuchsia-300">
+                      {card.price}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
+                    </span>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+        )
+      })}
 
       {/* Prices at a glance */}
       <section id="prices" className="mt-16 scroll-mt-24" aria-labelledby="prices-title">

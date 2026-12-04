@@ -36,7 +36,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
         <Button
           variant="outline"
           aria-label={accessibleName}
-          className="shrink-0 bg-transparent flex gap-2 w-11 md:w-auto"
+          className="shrink-0 flex gap-2 w-11 md:w-auto"
         >
           <Languages className="h-4 w-4" aria-hidden="true" />
           <span className="hidden md:inline">{label}</span>

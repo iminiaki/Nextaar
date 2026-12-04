@@ -6,16 +6,15 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Glow pills (components/ui/glow-button.tsx): purple + navy rim lights. Primary and secondary differ by their
-        // gray body, which flips with the theme (see --btn-primary-* / --btn-secondary-* in globals.css).
+        // Pearl pills (.pearl in globals.css; gloss spans come from button.tsx).
         default:
-          "glow-btn rounded-full overflow-visible hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-0",
+          "pearl pearl-primary rounded-full hover:-translate-y-0.5 active:translate-y-1 focus-visible:ring-0",
         destructive:
           "bg-destructive text-white shadow-sm shadow-destructive/25 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-destructive/35 active:translate-y-0 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60 before:content-[''] before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-gradient-to-b before:from-white/20 before:to-transparent before:opacity-60 before:animate-[btn-breathe_4s_ease-in-out_infinite] before:pointer-events-none after:content-[''] after:absolute after:inset-y-0 after:-left-[60%] after:-z-10 after:w-1/2 after:skew-x-12 after:bg-white/30 after:blur-md after:animate-[btn-shine_4.5s_ease-in-out_infinite] hover:after:animate-[btn-shine_1.5s_ease-in-out_infinite] after:pointer-events-none",
         outline:
-          "glow-btn glow-secondary rounded-full overflow-visible hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-0",
+          "pearl pearl-secondary rounded-full hover:-translate-y-0.5 active:translate-y-1 focus-visible:ring-0",
         secondary:
-          "glow-btn glow-secondary rounded-full overflow-visible hover:-translate-y-0.5 active:translate-y-0 focus-visible:ring-0",
+          "pearl pearl-secondary rounded-full hover:-translate-y-0.5 active:translate-y-1 focus-visible:ring-0",
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",

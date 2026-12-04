@@ -96,14 +96,12 @@ export function MegaMenuPanel({
                 <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
               </Link>
             </Button>
-            <Link
-              href={`${base}/services`}
-              onClick={onNavigate}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-foreground transition-colors hover:text-brand-accent"
-            >
-              {t.viewAll}
-              <ArrowRight className="h-3 w-3 rtl:rotate-180" aria-hidden />
-            </Link>
+            <Button asChild size="sm" variant="secondary">
+              <Link href={`${base}/services`} onClick={onNavigate}>
+                {t.viewAll}
+                <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

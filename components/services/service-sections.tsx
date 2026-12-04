@@ -236,20 +236,26 @@ function categoryNames(categories: unknown, locale: Locale): string[] {
 export async function ServicePortfolio({
   locale,
   categories,
+  slugs,
   limit = 3,
   heading,
 }: {
   locale: Locale
   categories: string[]
+  slugs?: string[]
   limit?: number
   heading: { title: string; subtitle: string }
 }) {
-  if (categories.length === 0) return null
+  if (categories.length === 0 && !slugs?.length) return null
   let items: any[] = []
   try {
     const { docs } = await findPortfolio({ locale, limit: 24, depth: 1 })
     items = (docs as any[])
-      .filter((item) => categorySlugs(item.categories).some((slug) => categories.includes(slug)))
+      .filter((item) =>
+        slugs?.length
+          ? slugs.includes(item.slug)
+          : categorySlugs(item.categories).some((slug) => categories.includes(slug))
+      )
       .slice(0, limit)
   } catch {
     return null

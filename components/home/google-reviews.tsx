@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ExternalLink } from "lucide-react"
 import { StarRating } from "@/components/ui/star-rating"
+import { Button } from "@/components/ui/button"
 import { ReviewCard } from "@/components/home/review-card"
 import { RevealOnScroll } from "@/components/gsap/reveal"
 import { isRTL, type Locale } from "@/lib/i18n"
@@ -235,16 +236,6 @@ export const googleReviews = [
   },
 ] as const
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase()
-}
-
 export function GoogleReviews({ locale }: { locale: Locale }) {
   const rtl = isRTL(locale)
   const t = labels[locale]
@@ -268,15 +259,12 @@ export function GoogleReviews({ locale }: { locale: Locale }) {
                   <p className="mt-1 text-sm font-medium">{t.rating}</p>
                   <p className="text-xs text-muted-foreground">{t.source}</p>
                 </div>
-                <Link
-                  href={googleMapsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
-                >
-                  {t.viewAll}
-                  <ExternalLink className="h-4 w-4" />
-                </Link>
+                <Button asChild size="lg">
+                  <Link href={googleMapsUrl} target="_blank" rel="noreferrer">
+                    {t.viewAll}
+                    <ExternalLink className="h-4 w-4" />
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -299,7 +287,6 @@ export function GoogleReviews({ locale }: { locale: Locale }) {
                     meta={review.meta[locale]}
                     text={review.text[locale]}
                     time={t[review.timeKey]}
-                    initials={initials(review.name[locale])}
                     readFull={t.readFull}
                     fullReview={t.fullReview}
                     rtl={rtl}
