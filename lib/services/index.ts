@@ -184,7 +184,7 @@ export function getPlanPrice(plan: ServicePlan, locale: Locale) {
 }
 
 /** Starting price label such as "From $1,500". */
-export function getStartingPrice(service: ServiceContent, locale: Locale) {
+export function getStartingPrice(service: Pick<ServiceContent, "startingUsd">, locale: Locale) {
   return `${serviceUi[locale].from} ${formatPrice(service.startingUsd, locale)}`
 }
 

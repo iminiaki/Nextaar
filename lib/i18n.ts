@@ -655,6 +655,8 @@ const dictionaries: Record<Locale, Dict> = {
         title: "Quick links",
         links: [
           { label: "Portfolio", href: "/portfolio" },
+          { label: "Pricing", href: "/pricing" },
+          { label: "For organisations", href: "/enterprise" },
           { label: "Latest posts", href: "/blog" },
           { label: "Terms & Conditions", href: "/terms" },
           { label: "Data Protection", href: "/data-protection" },
@@ -1153,6 +1155,8 @@ const dictionaries: Record<Locale, Dict> = {
         title: "دسترسی سریع",
         links: [
           { label: "نمونه کارها", href: "/fa/portfolio" },
+          { label: "قیمت‌ها", href: "/fa/pricing" },
+          { label: "برای سازمان‌ها", href: "/fa/enterprise" },
           { label: "آخرین پست‌ها", href: "/fa/blog" },
           { label: "شرایط و قوانین", href: "/fa/terms" },
           { label: "حفاظت از داده ها", href: "/fa/data-protection" },
@@ -1639,6 +1643,8 @@ const dictionaries: Record<Locale, Dict> = {
         title: "روابط سريعة",
         links: [
           { label: "الأعمال", href: "/ar/portfolio" },
+          { label: "الأسعار", href: "/ar/pricing" },
+          { label: "للمؤسسات", href: "/ar/enterprise" },
           { label: "أحدث المقالات", href: "/ar/blog" },
           { label: "الشروط والأحكام", href: "/ar/terms" },
           { label: "حماية البيانات", href: "/ar/data-protection" },
