@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: Params) {
     description: localize(page.metaDescription, locale),
     path: `/industries/${page.slug}`,
     image: page.heroImage,
+    keywords: page.keywords?.[locale],
   })
 }
 

@@ -18,20 +18,25 @@ type Params = { params: Promise<{ locale: string }> }
 
 const copy = {
   seoTitle: {
-    en: "Pricing: Website, Design, SEO and Ads Plans",
-    fa: "قیمت طراحی سایت، سئو، طراحی و تبلیغات (تعرفه ۱۴۰۵)",
-    ar: "الأسعار: باقات المواقع والتصميم وSEO والإعلانات",
+    en: "Website Design Pricing: Web, SEO and Ads Plans",
+    fa: "تعرفه طراحی سایت، سئو و تبلیغات ۱۴۰۵",
+    ar: "أسعار تصميم المواقع وSEO والإعلانات",
   } satisfies L,
   metaDescription: {
-    en: "Every Lastaar plan and price on one page: websites from {usd:1500}, design from {usd:900}, SEO from {usd:700} and ad campaigns from {usd:600}. Fixed prices in every proposal.",
-    fa: "همه پلن‌ها و قیمت‌های لستار در یک صفحه: طراحی سایت از {usd:1500}، طراحی از {usd:900}، سئو از {usd:700} و کمپین تبلیغاتی از {usd:600}. قیمت قطعی در هر پروپوزال.",
-    ar: "كل باقات لستار وأسعارها في صفحة واحدة: المواقع من {usd:1500}، والتصميم من {usd:900}، وSEO من {usd:700}، والحملات من {usd:600}. أسعار ثابتة في كل عرض.",
+    en: "Website design pricing at Lastaar: websites from {usd:1500}, SEO from {usd:700}, design from {usd:900} and ads from {usd:600}. Fixed price in every proposal.",
+    fa: "تعرفه طراحی سایت ۱۴۰۵ لستار: سایت از {usd:1500}، سئو از {usd:700}، طراحی از {usd:900} و تبلیغات از {usd:600}. قیمت قطعی و مکتوب.",
+    ar: "أسعار تصميم المواقع لدى لستار: المواقع من {usd:1500}، وSEO من {usd:700}، والتصميم من {usd:900}، والإعلانات من {usd:600}. سعر ثابت في كل عرض.",
   } satisfies L,
-  h1: { en: "Plans and Pricing", fa: "قیمت‌ها و پلن‌های لستار", ar: "الباقات والأسعار" } satisfies L,
+  keywords: {
+    en: ["website design pricing", "website design cost", "SEO pricing", "web development packages", "digital agency pricing"],
+    fa: ["تعرفه طراحی سایت", "قیمت طراحی سایت شرکتی", "تعرفه سئو سایت", "هزینه طراحی سایت", "پکیج طراحی سایت"],
+    ar: ["أسعار تصميم المواقع", "تكلفة تصميم موقع", "أسعار SEO", "باقات تطوير المواقع", "أسعار وكالة رقمية"],
+  },
+  h1: { en: "Website Design Pricing and Plans", fa: "تعرفه طراحی سایت و پلن‌های لستار", ar: "أسعار تصميم المواقع والباقات" } satisfies L,
   intro: {
-    en: "We publish our prices so you can plan a budget before the first call. Every project gets a written proposal with a fixed price, and ongoing services are billed monthly with no long lock-in.",
-    fa: "قیمت‌هایمان را منتشر می‌کنیم تا قبل از اولین تماس بتوانید بودجه را برنامه‌ریزی کنید. هر پروژه پروپوزال مکتوب با قیمت قطعی دارد و خدمات مستمر به‌صورت ماهانه و بدون تعهد طولانی محاسبه می‌شوند.",
-    ar: "ننشر أسعارنا لتخطط لميزانيتك قبل المكالمة الأولى. يحصل كل مشروع على عرض مكتوب بسعر ثابت، وتُحتسب الخدمات المستمرة شهرياً دون التزام طويل.",
+    en: "Our website design pricing is public so you can plan a budget before the first call. Every project gets a written proposal with a fixed price, and ongoing services such as SEO and ads are billed monthly with no long lock-in.",
+    fa: "تعرفه طراحی سایت، سئو، طراحی و تبلیغات لستار را منتشر می‌کنیم تا قبل از اولین تماس بتوانید بودجه را برنامه‌ریزی کنید. هر پروژه پروپوزال مکتوب با قیمت قطعی دارد و خدمات مستمر به‌صورت ماهانه و بدون تعهد طولانی محاسبه می‌شوند.",
+    ar: "ننشر أسعار تصميم المواقع وSEO والإعلانات لتخطط لميزانيتك قبل المكالمة الأولى. يحصل كل مشروع على عرض مكتوب بسعر ثابت، وتُحتسب الخدمات المستمرة شهريا دون التزام طويل.",
   } satisfies L,
   breadcrumb: { en: "Pricing", fa: "قیمت‌ها", ar: "الأسعار" } satisfies L,
   viewService: { en: "Service details", fa: "جزئیات خدمت", ar: "تفاصيل الخدمة" } satisfies L,
@@ -55,6 +60,7 @@ export async function generateMetadata({ params }: Params) {
     title: localize(copy.seoTitle, locale),
     description: localize(copy.metaDescription, locale),
     path: "/pricing",
+    keywords: copy.keywords[locale],
   })
 }
 

@@ -63,6 +63,12 @@ export type ServiceContent = {
   reviewNames: string[]
   faqs: { q: L; a: L }[]
   cta: { title: L; body: L }
+  /** Target search terms, primary first. Rendered as meta keywords and used in titles, H1, intro and H2s. */
+  keywords?: LList
+  /** H2 of the "what's included" section, carrying the page's keyword. Defaults to the generic label. */
+  includedTitle?: L
+  /** Related blog guides per locale (internal links to supporting articles). */
+  guides?: Partial<Record<Locale, { title: string; href: string }[]>>
 }
 
 /**

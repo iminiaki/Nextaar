@@ -35,6 +35,7 @@ export async function generateMetadata({ params }: Params) {
     description: localize(service.metaDescription, locale),
     path: `/services/${service.slug}`,
     image: service.heroImage,
+    keywords: service.keywords?.[locale],
   })
 }
 

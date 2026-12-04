@@ -10,6 +10,8 @@ import { FaqList, PlanGrid, ReviewCards, SectionHeading, ServicePortfolio } from
 
 const TRANSPARENT_PIXEL = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
 
+const guidesTitle: Record<Locale, string> = { en: "Related guides", fa: "راهنماهای مرتبط", ar: "أدلة ذات صلة" }
+
 export type RelatedLink = { href: string; title: string; summary: string; price?: string }
 
 /**
@@ -132,7 +134,7 @@ export async function ServicePageView({
 
       {/* What's included */}
       <section className="mt-16" aria-labelledby="included">
-        <SectionHeading id="included" title={t.included} />
+        <SectionHeading id="included" title={service.includedTitle ? localize(service.includedTitle, locale) : t.included} />
         <RevealOnScroll staggerChildren>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {service.included.map((item) => (
@@ -150,7 +152,7 @@ export async function ServicePageView({
       <section id="pricing" className="mt-16 scroll-mt-24" aria-labelledby="pricing-title">
         <SectionHeading id="pricing-title" title={t.pricing} subtitle={t.pricingSubtitle} />
         <PlanGrid plans={service.plans} locale={locale} rtl={rtl} contact={dict.contact} />
-        <p className="mt-6 max-w-3xl text-sm leading-7 text-muted-foreground">{localize(service.plansNote, locale)}</p>
+        <p className="mt-6 text-sm leading-7 text-muted-foreground">{localize(service.plansNote, locale)}</p>
       </section>
 
       {/* Process */}
@@ -205,6 +207,26 @@ export async function ServicePageView({
           <FaqList faqs={service.faqs.map((faq) => ({ question: localize(faq.q, locale), answer: localize(faq.a, locale) }))} />
         </div>
       </section>
+
+      {/* Supporting guides on the blog */}
+      {service.guides?.[locale]?.length ? (
+        <section className="mt-16" aria-labelledby="guides">
+          <SectionHeading id="guides" title={guidesTitle[locale]} />
+          <ul className="grid gap-3 md:grid-cols-2">
+            {service.guides[locale]!.map((guide) => (
+              <li key={guide.href}>
+                <Link
+                  href={guide.href}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border bg-card/60 p-5 text-sm font-medium backdrop-blur transition-colors hover:border-primary/40"
+                >
+                  {guide.title}
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 rtl:rotate-180" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {/* Related services */}
       {related.length > 0 ? (
