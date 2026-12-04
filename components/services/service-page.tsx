@@ -75,7 +75,7 @@ export async function ServicePageView({
             <p className="mt-5 text-base leading-8 text-white/80">{localize(service.intro, locale)}</p>
             <p className="mt-4 text-sm font-semibold">{getStartingPrice(service, locale)}</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild glow="always">
+              <Button asChild>
                 <Link href={contactHref}>
                   {t.getProposal}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />
@@ -100,7 +100,7 @@ export async function ServicePageView({
               <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground">{localize(service.intro, locale)}</p>
               <p className="mt-4 text-sm font-semibold">{getStartingPrice(service, locale)}</p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Button asChild glow="always">
+                <Button asChild>
                   <Link href={contactHref}>
                     {t.getProposal}
                     <ArrowRight className="h-4 w-4 rtl:rotate-180" />

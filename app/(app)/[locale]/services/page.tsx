@@ -105,7 +105,7 @@ export default async function ServicesPage({ params }: Params) {
             <h1 className="text-balance text-3xl font-bold tracking-tight sm:text-5xl">{localize(hub.h1, locale)}</h1>
             <p className="mt-5 text-base leading-8 text-muted-foreground">{localize(hub.intro, locale)}</p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild glow="always">
+              <Button asChild>
                 <Link href={`${base}/contact`}>
                   {t.getProposal}
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" />

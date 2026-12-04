@@ -118,7 +118,7 @@ export function ServicesFeatures({
                         asChild
                         variant="outline"
                         size="default"
-                        className="group/cta mt-2 h-10 rounded-xl border-border/80 bg-background/60 px-5 text-sm font-medium shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-primary/5 hover:text-foreground hover:shadow-md hover:shadow-primary/10"
+                        className="group/cta mt-2 h-10 px-5 text-sm"
                       >
                         <Link href={it.href} className="inline-flex items-center gap-2">
                           {it.cta}

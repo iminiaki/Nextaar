@@ -12,6 +12,24 @@ import {
 import { StarRating } from "@/components/ui/star-rating"
 import { cn } from "@/lib/utils"
 
+/** Generic person placeholder: head-and-shoulders silhouette in a brand-tinted circle. */
+function PersonAvatar({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        "relative shrink-0 overflow-hidden rounded-full bg-gradient-to-b from-primary/15 to-primary/5 ring-1 ring-primary/20",
+        className
+      )}
+    >
+      <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full text-primary/45 dark:text-brand-purple-light/55" fill="currentColor">
+        <circle cx="24" cy="19" r="8.5" />
+        <path d="M7 48c0-10 7.6-17 17-17s17 7 17 17z" />
+      </svg>
+    </div>
+  )
+}
+
 /**
  * One Google review: a card that opens the full text in a dialog. A client component that
  * takes plain strings, so the page ships the review text once instead of the card and the
@@ -22,7 +40,6 @@ export function ReviewCard({
   meta,
   text,
   time,
-  initials,
   readFull,
   fullReview,
   rtl,
@@ -31,7 +48,6 @@ export function ReviewCard({
   meta: string
   text: string
   time: string
-  initials: string
   readFull: string
   fullReview: string
   rtl: boolean
@@ -45,9 +61,7 @@ export function ReviewCard({
         >
           <div aria-hidden className="absolute -right-10 -top-10 h-28 w-28 rounded-full bg-primary/10 blur-2xl transition group-hover:bg-primary/20" />
           <div className="relative flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary ring-1 ring-primary/20">
-              {initials}
-            </div>
+            <PersonAvatar className="h-11 w-11" />
             <div className="min-w-0">
               <h3 className="truncate text-base font-semibold">{name}</h3>
               <p className="truncate text-xs text-muted-foreground">{meta}</p>
@@ -77,9 +91,7 @@ export function ReviewCard({
               <DialogDescription>{fullReview}</DialogDescription>
             </DialogHeader>
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary ring-1 ring-primary/20">
-                {initials}
-              </div>
+              <PersonAvatar className="h-12 w-12" />
               <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{meta}</p>
                 <div className={cn("mt-1 flex items-center gap-2", rtl && "flex-row-reverse justify-end")}>
