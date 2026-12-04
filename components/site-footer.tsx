@@ -41,7 +41,6 @@ export function SiteFooter({
   office,
   quickLinks,
   servicesLinks,
-  latestPosts,
   newsletter,
   rights,
 }: {
@@ -49,7 +48,6 @@ export function SiteFooter({
   office: { title: string; address: string[]; email: string; phone: string; mobile: string }
   quickLinks: { title: string; links: ColumnLinks }
   servicesLinks?: { title: string; links: ColumnLinks }
-  latestPosts: { title: string; posts: ColumnLinks }
   newsletter: { title: string; placeholder: string; button: string; success: string }
   rights: string
 }) {
@@ -84,9 +82,9 @@ export function SiteFooter({
             <span className="sr-only">Lastaar</span>
           </div>
         </div> */}
-        <div className="grid gap-10 md:grid-cols-12 items-center">
+        <div className="grid items-start gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Newsletter CTA */}
-          <div className="md:col-span-4 lg:col-span-4 flex flex-col gap-4">
+          <div className="flex flex-col gap-4">
             <div className="relative overflow-hidden rounded-2xl border bg-card/60 p-6 shadow-sm backdrop-blur">
               <div
                 aria-hidden
@@ -136,8 +134,8 @@ export function SiteFooter({
               </div>
           </div>
 
-          {/* Link columns */}
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 md:col-span-8 lg:col-span-8">
+          {/* Link columns: the newsletter card is the first of four. */}
+          <div className="contents">
             <div>
               <h2 className="mb-3 text-sm font-semibold">{office.title}</h2>
               <ul className="space-y-2 text-sm text-muted-foreground">
@@ -198,18 +196,6 @@ export function SiteFooter({
               </ul>
             </div>
 
-            <div>
-              <h2 className="mb-3 text-sm font-semibold">{latestPosts.title}</h2>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                {latestPosts.posts.map((p, i) => (
-                  <li key={i}>
-                    <Link className="line-clamp-1 hover:text-foreground" href={p.href} title={p.label}>
-                      {p.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
         </div>
 

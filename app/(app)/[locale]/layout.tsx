@@ -18,7 +18,6 @@ import { DeferredChrome } from "@/components/deferred-chrome"
 import { WhatsAppButton } from "@/components/whatsapp-button"
 import { WebMcpTools } from "@/components/webmcp-tools"
 import { getDictionary, isLocale, isRTL, type Locale } from "@/lib/i18n"
-import { getLatestPostLinks } from "@/lib/latest-posts"
 import { services } from "@/lib/content"
 import { getMegaMenuServices } from "@/lib/services"
 import {
@@ -80,10 +79,7 @@ export default async function LocaleLayout({
     redirect("/")
   }
   const locale: Locale = urlLocale
-  const [dict, latestPostLinks] = await Promise.all([
-    getDictionary(locale),
-    getLatestPostLinks(locale),
-  ])
+  const dict = await getDictionary(locale)
 
   return (
     <html
@@ -134,10 +130,6 @@ export default async function LocaleLayout({
               ...services.map((s) => ({ label: s.title[locale], href: localeHref(locale, `/services/${s.slug}`) })),
               { label: { en: "All services", fa: "همه خدمات", ar: "كل الخدمات" }[locale], href: localeHref(locale, `/services`) },
             ],
-          }}
-          latestPosts={{
-            title: dict.footer.latest.title,
-            posts: latestPostLinks,
           }}
           newsletter={{
             title: dict.footer.newsletter.title,

@@ -229,22 +229,6 @@ export async function findRelatedPosts({
   return docs
 }
 
-export async function getLatestPostLinks(locale: Locale, limit = 4) {
-  try {
-    const { docs } = await findPosts({ locale, limit, depth: 0 })
-
-    return docs
-      .filter((post) => typeof post.slug === "string" && typeof post.title === "string")
-      .map((post) => ({
-        label: post.title as string,
-        href: localeHref(locale, `/blog/${post.slug}`),
-      }))
-  } catch {
-    // The Docker build has no Postgres to reach.
-    return []
-  }
-}
-
 export async function getPostCategoryCounts(locale: Locale) {
   const { docs } = await findPosts({ locale, limit: 500, depth: 1 })
 
