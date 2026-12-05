@@ -217,11 +217,14 @@ function IntegrationDiagram() {
 
       <div className="absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-lg border border-border bg-background p-0.5 shadow-md sm:rounded-2xl sm:p-2 sm:shadow-xl">
         <div className="rounded-lg border p-1 sm:rounded-xl sm:p-2.5">
+          {/* A ready-made 96px file served as is: the image optimizer's AVIF encode of the full
+              512px logo at w=96 hangs on the server, which left the stage empty on 2x screens. */}
           <Image
-            src="/lastaar-logo.png"
+            src="/lastaar-logo-96.png"
             alt="Lastaar"
             width={36}
             height={36}
+            unoptimized
             className="size-5 object-contain sm:size-9"
           />
         </div>
