@@ -82,7 +82,7 @@ export function SiteFooter({
             <span className="sr-only">Lastaar</span>
           </div>
         </div> */}
-        <div className="grid items-start gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid items-start gap-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           {/* Newsletter CTA */}
           <div className="flex flex-col gap-4">
             <div className="relative overflow-hidden rounded-2xl border bg-card/60 p-6 shadow-sm backdrop-blur">
